@@ -586,12 +586,6 @@ def mascot_html(msg):
         f'<div class="bubble">{clean(msg, 140)}</div>'
         "</div>"
     )
-
-
-mascot_slot = st.empty()
-mascot_slot.markdown(
-    mascot_html(MSG_DONE if "result" in st.session_state else MSG_HELLO),
-    unsafe_allow_html=True,
 )
 
 if "result" not in st.session_state:
