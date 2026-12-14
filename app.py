@@ -1,6 +1,7 @@
 import base64
 import html
 import json
+import re
 import threading
 from datetime import datetime, timedelta, timezone
 
@@ -148,6 +149,135 @@ html, body, [class*="css"], .stMarkdown, button, input, textarea {
 @media (prefers-reduced-motion: reduce) {
     .snow-layer { display: none; }
     .char-card, .reveal { animation: none; }
+}
+</style>
+""",
+    unsafe_allow_html=True,
+)
+st.markdown(
+    """
+<style>
+.r-wrap {
+    position: relative; color: #E8EEF6; border-radius: 24px; padding: 14px; margin: 14px 0;
+    background:
+        radial-gradient(120% 80% at 0% 0%, rgba(179,38,62,.22), transparent 55%),
+        radial-gradient(100% 80% at 100% 100%, rgba(31,122,99,.25), transparent 55%),
+        linear-gradient(160deg, #101C31, #0A1020);
+    border: 1px solid rgba(255,255,255,.08); box-shadow: 0 18px 40px rgba(0,0,0,.35);
+}
+.r-wrap b { color: #fff; }
+.r-wrap mark {
+    background: rgba(224,180,90,.18); color: #F4D58D; padding: 0 5px; border-radius: 6px; font-weight: 500;
+}
+.r-title {
+    display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 1.02rem;
+    margin: 22px 4px 10px; color: #fff;
+}
+.r-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,.2), transparent); }
+.r-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.r-card {
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+    border-radius: 20px; padding: 16px; backdrop-filter: blur(6px);
+}
+.r-label { font-size: .82rem; color: #AFC0D4; font-weight: 500; }
+
+/* การ์ดความพร้อม (จุดเด่น) */
+.r-hero {
+    border-color: rgba(224,180,90,.55);
+    background: linear-gradient(160deg, rgba(224,180,90,.16), rgba(255,255,255,.04));
+    box-shadow: 0 0 0 1px rgba(224,180,90,.15), 0 10px 30px rgba(224,180,90,.14);
+}
+.r-career { font-size: 1.15rem; font-weight: 600; margin: 2px 0 6px; }
+.r-score { display: flex; align-items: center; gap: 12px; margin: 6px 0 4px; flex-wrap: wrap; }
+.r-big {
+    font-size: 2.8rem; font-weight: 600; line-height: 1;
+    background: linear-gradient(90deg, #FF8A9B, #E0B45A);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.r-big small { font-size: 1rem; font-weight: 400; color: #AFC0D4; -webkit-text-fill-color: #AFC0D4; }
+.r-badge {
+    display: inline-block; background: linear-gradient(90deg, #B3263E, #D9822B); color: #fff;
+    border-radius: 999px; padding: 5px 14px; font-size: .88rem; font-weight: 600;
+    box-shadow: 0 4px 14px rgba(179,38,62,.45);
+}
+.r-seg { display: flex; gap: 5px; margin: 8px 0 12px; }
+.r-seg i { flex: 1; height: 9px; border-radius: 5px; background: rgba(255,255,255,.12); }
+.r-seg i.on { background: linear-gradient(90deg, #B3263E, #E0B45A); }
+.r-sum { font-size: .92rem; line-height: 1.75; color: #D5DFEA; margin: 0; }
+
+/* วงกลมพลัง EGGS */
+.r-rings { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 8px; margin-top: 10px; }
+.r-ring-item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+.r-ring {
+    width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center;
+    background: conic-gradient(var(--c) calc(var(--p) * 1%), rgba(255,255,255,.1) 0);
+    box-shadow: 0 0 16px -4px var(--c);
+}
+.r-ring span {
+    width: 52px; height: 52px; border-radius: 50%; background: #101A2D;
+    display: grid; place-items: center; font-weight: 600; font-size: 1.15rem; color: #fff;
+}
+.r-ring-txt b { display: block; font-size: .95rem; }
+.r-ring-txt small { display: block; font-size: .68rem; color: #AFC0D4; }
+.r-ring-txt em { display: block; font-style: normal; font-size: .78rem; color: #D5DFEA; }
+
+/* จุดแข็ง */
+.r-duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.r-str { text-align: center; padding: 18px 14px; }
+.r-ico {
+    width: 64px; height: 64px; margin: 0 auto 10px; border-radius: 50%; font-size: 2rem;
+    display: grid; place-items: center;
+    background: radial-gradient(circle, rgba(224,180,90,.28), rgba(224,180,90,.05) 70%);
+    box-shadow: 0 0 22px -4px rgba(224,180,90,.55);
+}
+.r-str b { display: block; font-size: 1rem; margin-bottom: 4px; }
+.r-str span { font-size: .85rem; color: #C3CFDC; line-height: 1.55; }
+
+/* ภารกิจ (Mission Ticket) */
+.r-ticket {
+    position: relative; display: flex; border-radius: 18px; overflow: hidden; margin: 10px 0;
+    border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04);
+}
+.r-ticket::before { content: ""; position: absolute; inset: 0; background: var(--c); opacity: .14; pointer-events: none; }
+.r-stub {
+    position: relative; flex: none; width: 78px; background: var(--c); color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 10px 6px; border-right: 2px dashed rgba(255,255,255,.55);
+}
+.r-stub small { font-size: .7rem; opacity: .9; }
+.r-stub b { font-size: 1.9rem; line-height: 1.1; color: #fff; }
+.r-stub span { font-size: .78rem; font-weight: 600; background: rgba(0,0,0,.25); border-radius: 999px; padding: 0 10px; margin-top: 4px; }
+.r-tbody { position: relative; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; }
+.r-tbody small { font-size: .72rem; color: #AFC0D4; letter-spacing: .02em; }
+.r-tbody b { font-size: 1rem; }
+.r-tbody span { font-size: .88rem; line-height: 1.6; color: #D5DFEA; }
+.r-tbody em {
+    align-self: flex-start; margin-top: 6px; font-style: normal; font-size: .8rem; font-weight: 600;
+    background: var(--c); color: #fff; border-radius: 999px; padding: 3px 14px;
+}
+
+/* สายงาน */
+.r-scroll { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.r-cc { text-align: center; padding: 16px 10px; }
+.r-cc .e { font-size: 2.2rem; line-height: 1.1; }
+.r-cc b { display: block; margin: 6px 0 4px; font-size: .95rem; }
+.r-cc span { font-size: .8rem; color: #C3CFDC; line-height: 1.5; }
+
+/* ของขวัญ */
+.r-banner {
+    margin-top: 18px; text-align: center; border-radius: 20px; padding: 18px 16px;
+    background: linear-gradient(135deg, #B3263E, #8E1B34); color: #fff; line-height: 1.6;
+    box-shadow: 0 10px 28px rgba(179,38,62,.4);
+}
+.r-banner .e { display: block; font-size: 2rem; }
+
+@media (max-width: 560px) {
+    .r-grid { grid-template-columns: 1fr; }
+    .r-scroll {
+        display: flex; overflow-x: auto; gap: 10px; padding-bottom: 6px;
+        scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+    }
+    .r-cc { flex: 0 0 70%; scroll-snap-align: start; }
 }
 </style>
 """,
@@ -387,8 +517,18 @@ def render_card(data, career):
     )
 
 
+LEVEL_ICON = {1: "🌱", 2: "🚀", 3: "🔥", 4: "⚡", 5: "👑"}
+DIM_INFO = {
+    "E": ("Entrepreneurial", "ผู้ประกอบการ"),
+    "Gm": ("Global-minded", "มุมมองระดับโลก"),
+    "Go": ("Growth-oriented", "ใฝ่เรียนรู้"),
+    "S": ("Sustainable", "ยั่งยืน"),
+}
+HIGHLIGHT_WORDS = ["ผู้ประกอบการ", "มุมมองระดับโลก", "ใฝ่เรียนรู้", "สร้างสรรค์", "ยั่งยืน", "กล้าลงมือ"]
+
+
 def render_report(data):
-    """แปลงผลวิเคราะห์เป็นชุดการ์ด ถ้าไม่มีข้อมูลแบบโครงสร้างจะคืนค่าว่าง"""
+    """สร้างผลวิเคราะห์เป็น Bento Grid ถ้าไม่มีข้อมูลแบบโครงสร้างจะคืนค่าว่าง"""
     if not data.get("fit_summary"):
         return ""
     out = []
@@ -396,69 +536,98 @@ def render_report(data):
     def add(block):
         out.append(f'<div class="reveal" style="--i:{len(out)}">{block}</div>')
 
-    # พลัง EGGS (กราฟแท่ง)
-    stats = data.get("stats") if isinstance(data.get("stats"), dict) else {}
-    rows = ""
-    for key, name, color in DIMS:
-        lv = level(stats.get(key))
-        pct = (lv or 0) * 20
-        rows += (
-            f'<div class="stat-row"><b>{key}</b>'
-            f'<div class="stat-bar"><i style="width:{pct}%;background:{color}"></i></div>'
-            f'<em>{lv if lv else "–"}/5</em></div>'
-        )
-    add(f'<div class="sec-title">📊 พลัง EGGS ของน้อง</div><div class="info-card">{rows}</div>')
+    career = str(data.get("career") or "").strip()
+    terms = [career] + HIGHLIGHT_WORDS
+    if career.startswith("นัก") and len(career) > 5:
+        terms.append(career[3:])
+    terms = sorted({clean(t, 80) for t in terms if t.strip()}, key=len, reverse=True)
+    pattern = re.compile("|".join(re.escape(t) for t in terms))
 
-    # ความพร้อมกับอาชีพ
+    def hl(text, limit=220):
+        return pattern.sub(lambda m: f"<mark>{m.group(0)}</mark>", clean(text, limit))
+
+    # ---- ส่วนบน: ความพร้อม + พลัง EGGS ----
     lv = level(data.get("readiness"))
-    meter = ""
+    badge, big, seg = "", "", ""
     if lv:
-        bars = "".join(f'<i class="{"on" if n <= lv else ""}"></i>' for n in range(1, 6))
-        meter = f'<div class="meter">{bars}</div><div class="meter-label">{LEVEL_LABEL[lv]}</div>'
-    add(
-        '<div class="sec-title">🎯 ความพร้อมกับอาชีพที่ฝัน</div>'
-        f'<div class="info-card">{meter}<p>{clean(data.get("fit_summary"))}</p></div>'
+        badge = f'<span class="r-badge">{LEVEL_ICON[lv]} {LEVEL_LABEL[lv]}</span>'
+        big = f'<div class="r-big">{lv}<small>/5</small></div>'
+        segs = "".join(f'<i class="{"on" if n <= lv else ""}"></i>' for n in range(1, 6))
+        seg = f'<div class="r-seg">{segs}</div>'
+    career_line = f'<div class="r-career">{clean(career, 60)}</div>' if career else ""
+    hero = (
+        '<div class="r-card r-hero">'
+        '<div class="r-label">🎯 ความพร้อมกับอาชีพที่ฝัน</div>'
+        f"{career_line}"
+        f'<div class="r-score">{big}{badge}</div>'
+        f"{seg}"
+        f'<p class="r-sum">{hl(data.get("fit_summary"))}</p>'
+        "</div>"
     )
 
-    # จุดแข็ง
+    stats = data.get("stats") if isinstance(data.get("stats"), dict) else {}
+    rings = ""
+    for key, _, color in DIMS:
+        v = level(stats.get(key))
+        en, th = DIM_INFO[key]
+        rings += (
+            f'<div class="r-ring-item"><div class="r-ring" style="--p:{(v or 0) * 20};--c:{color}">'
+            f'<span>{v if v else "–"}</span></div>'
+            f'<div class="r-ring-txt"><b>{key}</b><small>{en}</small><em>{th}</em></div></div>'
+        )
+    power = (
+        '<div class="r-card">'
+        '<div class="r-label">📊 พลัง EGGS ของน้อง</div>'
+        f'<div class="r-rings">{rings}</div>'
+        "</div>"
+    )
+    add(f'<div class="r-grid">{hero}{power}</div>')
+
+    # ---- จุดแข็ง ----
     items = [s for s in (data.get("strengths") or []) if isinstance(s, dict)][:3]
     if items:
         cards = "".join(
-            f'<div class="mini"><div class="em">{clean(s.get("emoji") or "⭐", 8)}</div>'
+            '<div class="r-card r-str">'
+            f'<div class="r-ico">{clean(s.get("emoji") or "⭐", 8)}</div>'
             f'<b>{clean(s.get("title"), 40)}</b><span>{clean(s.get("detail"), 120)}</span></div>'
             for s in items
         )
-        add(f'<div class="sec-title">⭐ จุดแข็งของน้อง</div><div class="grid">{cards}</div>')
+        add(f'<div class="r-title">⭐ จุดแข็งของน้อง</div><div class="r-duo">{cards}</div>')
 
-    # ด้านที่ควรเสริม
+    # ---- ภารกิจ ----
     items = [s for s in (data.get("improve") or []) if isinstance(s, dict)][:2]
     if items:
-        cards = ""
-        for s in items:
+        tickets = ""
+        for i, s in enumerate(items, 1):
             dim = str(s.get("dim") or "")
             color = DIM_COLOR.get(dim, "#8A8F8C")
             tag = clean(dim, 4) if dim in DIM_COLOR else "EGGS"
-            cards += (
-                f'<div class="quest" style="--c:{color}"><span class="tag">{tag}</span>'
-                f'<b>{clean(s.get("title"), 50)}</b><span>{clean(s.get("detail"), 150)}</span></div>'
+            dim_name = DIM_INFO[dim][0] if dim in DIM_INFO else "EGGS"
+            tickets += (
+                f'<div class="r-ticket" style="--c:{color}">'
+                f'<div class="r-stub"><small>ภารกิจ</small><b>{i}</b><span>{tag}</span></div>'
+                f'<div class="r-tbody"><small>{dim_name}</small>'
+                f'<b>{clean(s.get("title"), 50)}</b><span>{clean(s.get("detail"), 150)}</span>'
+                "<em>พร้อมลุย ▸</em></div></div>"
             )
-        add(f'<div class="sec-title">🌱 ด้านที่ควรเสริม</div>{cards}')
+        add(f'<div class="r-title">🌱 ด้านที่ควรเสริม (ภารกิจของน้อง)</div>{tickets}')
 
-    # สายงานอื่น
+    # ---- สายงาน ----
     items = [s for s in (data.get("careers") or []) if isinstance(s, dict)][:3]
     if items:
         cards = "".join(
-            f'<div class="career"><div class="ce">{clean(s.get("emoji") or "🧭", 8)}</div>'
-            f'<div><b>{clean(s.get("name"), 60)}</b><span>{clean(s.get("reason"), 100)}</span></div></div>'
+            '<div class="r-card r-cc">'
+            f'<div class="e">{clean(s.get("emoji") or "🧭", 8)}</div>'
+            f'<b>{clean(s.get("name"), 60)}</b><span>{clean(s.get("reason"), 100)}</span></div>'
             for s in items
         )
-        add(f'<div class="sec-title">🧭 สายงานอื่นที่น่าสนใจ</div>{cards}')
+        add(f'<div class="r-title">🧭 สายงานอื่นที่น่าสนใจ</div><div class="r-scroll">{cards}</div>')
 
-    # ของขวัญ
+    # ---- ของขวัญ ----
     if data.get("gift"):
-        add(f'<div class="gift"><span class="em">🎁</span>{clean(data.get("gift"), 120)}</div>')
+        add(f'<div class="r-banner"><span class="e">🎁</span>{clean(data.get("gift"), 120)}</div>')
 
-    return "".join(out)
+    return f'<div class="r-wrap">{"".join(out)}</div>'
 
 
 def show_result(data):
