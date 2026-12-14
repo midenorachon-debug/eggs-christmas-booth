@@ -20,12 +20,14 @@ st.set_page_config(page_title="EGGS Career Check", page_icon="🎄", layout="cen
 # ---------- ธีมคริสต์มาส (สีเขียวสน + แดงแครนเบอร์รี + ทอง) ----------
 st.markdown(
     """
-    .stat-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+    st.markdown(
+    """
+<style>
+.stat-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
 .stat-row b { width: 2rem; }
 .stat-bar { flex: 1; height: 12px; border-radius: 6px; background: #E4DFD3; overflow: hidden; }
 .stat-bar i { display: block; height: 100%; border-radius: 6px; }
 .stat-row em { font-style: normal; font-size: .85rem; width: 2.6rem; text-align: right; }
-
 .mascot { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
 .mascot-img { width: 96px; flex: none; }
 .bubble {
@@ -36,6 +38,11 @@ st.markdown(
 .bubble::before {
     content: ""; position: absolute; left: -9px; top: 50%; margin-top: -8px;
     border: 8px solid transparent; border-left: 0; border-right-color: #E0B45A;
+}
+</style>
+""",
+    unsafe_allow_html=True,
+)
 }
 
 <style>
