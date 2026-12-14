@@ -43,7 +43,10 @@ st.markdown(
 """,
     unsafe_allow_html=True,
 )
-}
+</style>
+""",
+    unsafe_allow_html=True,
+)
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap');
