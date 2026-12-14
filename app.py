@@ -653,20 +653,20 @@ if go:
             refund_quota()
             st.error("คิวเต็มนิดนึง รอสักครู่แล้วกดใหม่นะ")
         else:
-                        msg_after = MSG_FAIL
+            msg_after = MSG_FAIL
             mascot_slot.markdown(mascot_html(MSG_LOADING), unsafe_allow_html=True)
-
             try:
                 with st.spinner("พี่กำลังอ่านผลของน้อง รอแป๊บนะ 🎅"):
                     raw = analyze(uploaded, career.strip())
                     data = parse_result(raw)
-                    if not data.get("fit_summary"):  # ได้ข้อความดิบ ลองใหม่อีกรอบ
+                    if not data.get("fit_summary"):
                         raw = analyze(uploaded, career.strip())
                         data = parse_result(raw)
                 data["career"] = career.strip()
                 st.session_state["result"] = data
                 st.session_state["demo"] = False
                 st.snow()
+                msg_after = MSG_DONE
             except RuntimeError as e:
                 st.error(str(e))
             except errors.APIError as e:
@@ -678,11 +678,7 @@ if go:
                 st.error("เกิดข้อผิดพลาด ลองกดใหม่อีกครั้ง หรือเรียกพี่ที่บูธได้เลย")
             finally:
                 guard["sem"].release()
-
-if "result" in st.session_state:
-    show_result(st.session_state["result"])
-    if st.button("ลองอาชีพอื่น"):
-        del st.session_state["result"]
+                mascot_slot.markdown(mascot_html(msg_after), unsafe_allow_html=True)
         st.rerun()
 
 st.markdown(
