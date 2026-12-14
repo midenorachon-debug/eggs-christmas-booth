@@ -1208,9 +1208,58 @@ SAMPLE_RESULT = {
     ],
     "gift": "ทุกด่านเริ่มจากก้าวแรก น้องมาถูกทางแล้วนะ!",
 }
-
+st.markdown(
+    """
+<style>
+.st-key-demo_btn button {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #163d2d 0%, #0f291e 100%) !important;
+    border: 1.5px solid #E5C158 !important;
+    border-radius: 14px !important;
+    min-height: 3.2rem; padding: .7rem 1rem !important;
+    box-shadow: 0 4px 15px rgba(229, 193, 88, 0.25);
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    animation: demoPulse 3.5s ease-in-out infinite;
+}
+.st-key-demo_btn button p {
+    color: #FFF8E7 !important; font-weight: 600 !important;
+    font-size: 1.02rem; letter-spacing: .01em; margin: 0;
+}
+/* แถบแสงวิบวับพาดผ่านปุ่ม */
+.st-key-demo_btn button::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255, 244, 214, .38), transparent);
+    transform: translateX(-160%) skewX(-20deg);
+    animation: demoShine 3.8s ease-in-out infinite;
+}
+.st-key-demo_btn button:hover {
+    transform: translateY(-2px);
+    border-color: #F6DB85 !important;
+    box-shadow: 0 8px 24px rgba(229, 193, 88, 0.5);
+    animation: none;
+}
+.st-key-demo_btn button:active { transform: translateY(0); }
+.st-key-demo_btn button:focus:not(:active) {
+    border-color: #F6DB85 !important; color: #FFF8E7 !important;
+}
+@keyframes demoPulse {
+    0%, 100% { box-shadow: 0 4px 15px rgba(229, 193, 88, 0.25); }
+    50% { box-shadow: 0 4px 24px 4px rgba(229, 193, 88, 0.5); }
+}
+@keyframes demoShine {
+    0% { transform: translateX(-160%) skewX(-20deg); }
+    45%, 100% { transform: translateX(380%) skewX(-20deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .st-key-demo_btn button, .st-key-demo_btn button::before { animation: none; }
+}
+</style>
+""",
+    unsafe_allow_html=True,
+)
 if "result" not in st.session_state:
-    if st.button("👀 ดูตัวอย่างการ์ดที่จะได้", use_container_width=True):
+        if st.button("👀 ดูตัวอย่างการ์ดที่จะได้  ▾", key="demo_btn", use_container_width=True):
         st.session_state["demo"] = not st.session_state.get("demo", False)
         if st.session_state["demo"]:
             st.snow()
