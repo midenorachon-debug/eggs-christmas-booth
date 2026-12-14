@@ -586,7 +586,6 @@ def mascot_html(msg):
         f'<div class="bubble">{clean(msg, 140)}</div>'
         "</div>"
     )
-)
 
 if "result" not in st.session_state:
     if st.button("👀 ดูตัวอย่างการ์ดที่จะได้", use_container_width=True):
