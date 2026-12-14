@@ -1259,7 +1259,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 if "result" not in st.session_state:
-        if st.button("👀 ดูตัวอย่างการ์ดที่จะได้  ▾", key="demo_btn", use_container_width=True):
+    if st.button("👀 ดูตัวอย่างการ์ดที่จะได้  ▾", key="demo_btn", use_container_width=True):
         st.session_state["demo"] = not st.session_state.get("demo", False)
         if st.session_state["demo"]:
             st.snow()
