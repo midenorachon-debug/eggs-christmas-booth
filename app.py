@@ -26,6 +26,18 @@ st.markdown(
 .stat-bar i { display: block; height: 100%; border-radius: 6px; }
 .stat-row em { font-style: normal; font-size: .85rem; width: 2.6rem; text-align: right; }
 
+.mascot { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
+.mascot-img { width: 96px; flex: none; }
+.bubble {
+    position: relative; background: #FBFAF7; color: #1D2B26;
+    border: 2px solid #E0B45A; border-radius: 16px;
+    padding: 10px 14px; font-size: .95rem; line-height: 1.5;
+}
+.bubble::before {
+    content: ""; position: absolute; left: -9px; top: 50%; margin-top: -8px;
+    border: 8px solid transparent; border-left: 0; border-right-color: #E0B45A;
+}
+
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap');
 html, body, [class*="css"], .stMarkdown, button, input, textarea {
@@ -480,6 +492,107 @@ SAMPLE_RESULT = {
     "gift": "ทุกด่านเริ่มจากก้าวแรก น้องมาถูกทางแล้วนะ!",
 }
 SAMPLE_RESULT = dict(SAMPLE_RESULT)
+# ---------- มาสคอตซานต้า ----------
+MASCOT_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+<style>
+.all{animation:bob 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.pom{animation:swing 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.eye{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes swing{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<g class="all">
+<path d="M16 120 Q16 92 60 92 Q104 92 104 120Z" fill="#B3263E"/>
+<rect x="46" y="92" width="28" height="28" fill="#12372A" opacity=".0"/>
+<circle cx="60" cy="54" r="21" fill="#F6C9A8"/>
+<path d="M36 58 Q32 104 60 108 Q88 104 84 58 Q60 74 36 58Z" fill="#FFFFFF"/>
+<path d="M43 66 Q52 57 60 64 Q68 57 77 66 Q70 76 60 69 Q50 76 43 66Z" fill="#FFFFFF" stroke="#E4DFD3" stroke-width="1"/>
+<ellipse cx="60" cy="78" rx="4.5" ry="3.2" fill="#C94A5C"/>
+<circle cx="45" cy="61" r="4" fill="#F28B82" opacity=".55"/>
+<circle cx="75" cy="61" r="4" fill="#F28B82" opacity=".55"/>
+<circle class="eye" cx="51" cy="54" r="2.6" fill="#1D2B26"/>
+<circle class="eye" cx="69" cy="54" r="2.6" fill="#1D2B26"/>
+<circle cx="60" cy="61" r="4.5" fill="#E8967F"/>
+<path d="M35 44 Q35 12 62 12 Q79 12 83 28 Q87 36 85 44Z" fill="#B3263E"/>
+<rect x="31" y="40" width="58" height="12" rx="6" fill="#FFFFFF" stroke="#E4DFD3" stroke-width="1"/>
+<circle class="pom" cx="86" cy="30" r="7" fill="#FFFFFF" stroke="#E4DFD3" stroke-width="1"/>
+</g>
+</svg>"""
+MASCOT_B64 = base64.b64encode(MASCOT_SVG.encode()).decode()
+
+MSG_HELLO = "โฮ่ โฮ่ โฮ่ สวัสดีน้อง! พี่ซานต้าจะช่วยดูว่าอาชีพที่ฝันต้องเสริมด้านไหน 🎅"
+MSG_LOADING = "รอแป๊บนะ พี่กำลังเปิดถุงของขวัญ... 🎁"
+MSG_DONE = "เสร็จแล้ว! แคปการ์ดเก็บไว้เป็นที่ระลึกได้เลยนะ ✨"
+MSG_FAIL = "อุ๊ย ติดขัดนิดหน่อย ลองกดใหม่อีกครั้งนะ"
+
+
+def mascot_html(msg):
+    return (
+        '<div class="mascot">'
+        f'<img class="mascot-img" alt="ซานต้า" src="data:image/svg+xml;base64,{MASCOT_B64}">'
+        f'<div class="bubble">{clean(msg, 140)}</div>'
+        "</div>"
+    )
+
+
+mascot_slot = st.empty()
+mascot_slot.markdown(
+    mascot_html(MSG_DONE if "result" in st.session_state else MSG_HELLO),
+    unsafe_allow_html=True,
+)
+
+# ---------- มาสคอตซานต้า ----------
+MASCOT_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+<style>
+.all{animation:bob 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.pom{animation:swing 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.eye{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes swing{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<g class="all">
+<path d="M16 120 Q16 92 60 92 Q104 92 104 120Z" fill="#B3263E"/>
+<rect x="46" y="92" width="28" height="28" fill="#12372A" opacity=".0"/>
+<circle cx="60" cy="54" r="21" fill="#F6C9A8"/>
+<path d="M36 58 Q32 104 60 108 Q88 104 84 58 Q60 74 36 58Z" fill="#FFFFFF"/>
+<path d="M43 66 Q52 57 60 64 Q68 57 77 66 Q70 76 60 69 Q50 76 43 66Z" fill="#FFFFFF" stroke="#E4DFD3" stroke-width="1"/>
+<ellipse cx="60" cy="78" rx="4.5" ry="3.2" fill="#C94A5C"/>
+<circle cx="45" cy="61" r="4" fill="#F28B82" opacity=".55"/>
+<circle cx="75" cy="61" r="4" fill="#F28B82" opacity=".55"/>
+<circle class="eye" cx="51" cy="54" r="2.6" fill="#1D2B26"/>
+<circle class="eye" cx="69" cy="54" r="2.6" fill="#1D2B26"/>
+<circle cx="60" cy="61" r="4.5" fill="#E8967F"/>
+<path d="M35 44 Q35 12 62 12 Q79 12 83 28 Q87 36 85 44Z" fill="#B3263E"/>
+<rect x="31" y="40" width="58" height="12" rx="6" fill="#FFFFFF" stroke="#E4DFD3" stroke-width="1"/>
+<circle class="pom" cx="86" cy="30" r="7" fill="#FFFFFF" stroke="#E4DFD3" stroke-width="1"/>
+</g>
+</svg>"""
+MASCOT_B64 = base64.b64encode(MASCOT_SVG.encode()).decode()
+
+MSG_HELLO = "โฮ่ โฮ่ โฮ่ สวัสดีน้อง! พี่ซานต้าจะช่วยดูว่าอาชีพที่ฝันต้องเสริมด้านไหน 🎅"
+MSG_LOADING = "รอแป๊บนะ พี่กำลังเปิดถุงของขวัญ... 🎁"
+MSG_DONE = "เสร็จแล้ว! แคปการ์ดเก็บไว้เป็นที่ระลึกได้เลยนะ ✨"
+MSG_FAIL = "อุ๊ย ติดขัดนิดหน่อย ลองกดใหม่อีกครั้งนะ"
+
+
+def mascot_html(msg):
+    return (
+        '<div class="mascot">'
+        f'<img class="mascot-img" alt="ซานต้า" src="data:image/svg+xml;base64,{MASCOT_B64}">'
+        f'<div class="bubble">{clean(msg, 140)}</div>'
+        "</div>"
+    )
+
+
+mascot_slot = st.empty()
+mascot_slot.markdown(
+    mascot_html(MSG_DONE if "result" in st.session_state else MSG_HELLO),
+    unsafe_allow_html=True,
+)
 
 if "result" not in st.session_state:
     if st.button("👀 ดูตัวอย่างการ์ดที่จะได้", use_container_width=True):
@@ -540,6 +653,9 @@ if go:
             refund_quota()
             st.error("คิวเต็มนิดนึง รอสักครู่แล้วกดใหม่นะ")
         else:
+                        msg_after = MSG_FAIL
+            mascot_slot.markdown(mascot_html(MSG_LOADING), unsafe_allow_html=True)
+
             try:
                 with st.spinner("พี่กำลังอ่านผลของน้อง รอแป๊บนะ 🎅"):
                     raw = analyze(uploaded, career.strip())
