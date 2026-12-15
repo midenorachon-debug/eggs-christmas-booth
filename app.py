@@ -33,20 +33,61 @@ if os.path.exists(AUDIO_PATH):
         <audio id="eggs-bgm" autoplay loop playsinline preload="auto">
             <source src="data:audio/mpeg;base64,{b64_audio}" type="audio/mpeg">
         </audio>
+
+        <button id="eggs-mute-btn" type="button" aria-label="Toggle Music">🔊</button>
+
+        <style>
+            #eggs-mute-btn {{
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                z-index: 999999;
+                width: 46px;
+                height: 46px;
+                border-radius: 999px;
+                border: none;
+                cursor: pointer;
+                font-size: 20px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: linear-gradient(180deg, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.12));
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                color: #FFFFFF;
+                box-shadow:
+                    inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+                    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+                    0 8px 20px rgba(0, 0, 0, 0.30);
+                transition: transform 0.2s ease, opacity 0.2s ease;
+            }}
+            #eggs-mute-btn:hover {{
+                transform: scale(1.06);
+            }}
+        </style>
+
         <script>
             (function() {{
                 const audio = document.getElementById("eggs-bgm");
-                if (!audio) return;
+                const btn = document.getElementById("eggs-mute-btn");
+                if (!audio || !btn) return;
+
                 audio.volume = 0.35;
+                let userPaused = false;
+
+                const updateIcon = () => {{
+                    btn.textContent = (audio.paused || audio.muted) ? "🔇" : "🔊";
+                }};
 
                 const tryPlay = () => {{
-                    audio.play().catch(() => {{}});
+                    if (userPaused) return;
+                    audio.play().then(updateIcon).catch(updateIcon);
                 }};
 
                 tryPlay();
 
                 const unlock = () => {{
-                    tryPlay();
+                    if (!userPaused) tryPlay();
                     document.removeEventListener("click", unlock);
                     document.removeEventListener("touchstart", unlock);
                     document.removeEventListener("keydown", unlock);
@@ -54,10 +95,23 @@ if os.path.exists(AUDIO_PATH):
                 document.addEventListener("click", unlock, {{ passive: true }});
                 document.addEventListener("touchstart", unlock, {{ passive: true }});
                 document.addEventListener("keydown", unlock, {{ passive: true }});
+
+                btn.addEventListener("click", (e) => {{
+                    e.stopPropagation();
+                    if (audio.paused) {{
+                        userPaused = false;
+                        audio.play().then(updateIcon);
+                    }} else {{
+                        userPaused = true;
+                        audio.pause();
+                        updateIcon();
+                    }}
+                }});
             }})();
         </script>
         """,
       unsafe_allow_html=True,
+  )
   )
       
 # ---------- ตั้งค่า ----------
