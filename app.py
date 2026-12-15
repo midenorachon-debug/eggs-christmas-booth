@@ -687,8 +687,8 @@ st.markdown("""<style>
 </style>
 <div class="banner-wrap">
   <picture>
-    <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/asestsassets/Banner+HorizontalBorderMobile.png?v=2">
-    <img src="https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/asestsassets/Banner+HorizontalBorderWeb.png?v=2" alt="EGGS Career Check">
+    <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/Banner%2BHorizontalBorderMobile.png">
+    <img src="https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/Banner%2BHorizontalBorderWeb.png" alt="EGGS Career Check">
   </picture>
 </div>""", unsafe_allow_html=True)
 # ---------- แบนเนอร์ปิด ----------
