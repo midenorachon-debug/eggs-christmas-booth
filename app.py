@@ -25,7 +25,7 @@ def get_audio_base64(path: str) -> str:
   with open(path, "rb") as f:
     return base64.b64encode(f.read()).decode("utf-8")
 
-
+# ---------- เพลง Icon เริ่ม ----------
 if os.path.exists(AUDIO_PATH):
   b64_audio = get_audio_base64(AUDIO_PATH)
   st.markdown(
@@ -112,7 +112,8 @@ if os.path.exists(AUDIO_PATH):
         """,
       unsafe_allow_html=True,
   )
-      
+# ---------- เพลง Icon จบ ----------
+
 # ---------- ตั้งค่า ----------
 EGGS_URL = "https://kkussa.kku.ac.th/profile/"
 DEFAULT_MODELS = ["gemini-3.6-flash", "gemini-2.5-flash"]
