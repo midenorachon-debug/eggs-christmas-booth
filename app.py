@@ -11,14 +11,54 @@ import streamlit.components.v1 as components
 from google import genai
 from google.genai import errors, types
 
+import base64
 import os
 import streamlit as st
 
-AUDIO_PATH = "asestsassets/Deck the Halls – Jingle Punks (No Copyright Music).mp3"
+AUDIO_PATH = (
+    "asestsassets/Deck the Halls – Jingle Punks (No Copyright Music).mp3"
+)
+
+
+@st.cache_data(show_spinner=False)
+def get_audio_base64(path: str) -> str:
+  with open(path, "rb") as f:
+    return base64.b64encode(f.read()).decode("utf-8")
+
 
 if os.path.exists(AUDIO_PATH):
-  with st.expander("🎵 เพลงคลอธีมคริสต์มาส", expanded=False):
-    st.audio(AUDIO_PATH, format="audio/mp3", loop=True)
+  b64_audio = get_audio_base64(AUDIO_PATH)
+  st.markdown(
+      f"""
+        <audio id="eggs-bgm" autoplay loop playsinline preload="auto">
+            <source src="data:audio/mpeg;base64,{b64_audio}" type="audio/mpeg">
+        </audio>
+        <script>
+            (function() {{
+                const audio = document.getElementById("eggs-bgm");
+                if (!audio) return;
+                audio.volume = 0.35;
+
+                const tryPlay = () => {{
+                    audio.play().catch(() => {{}});
+                }};
+
+                tryPlay();
+
+                const unlock = () => {{
+                    tryPlay();
+                    document.removeEventListener("click", unlock);
+                    document.removeEventListener("touchstart", unlock);
+                    document.removeEventListener("keydown", unlock);
+                }};
+                document.addEventListener("click", unlock, {{ passive: true }});
+                document.addEventListener("touchstart", unlock, {{ passive: true }});
+                document.addEventListener("keydown", unlock, {{ passive: true }});
+            }})();
+        </script>
+        """,
+      unsafe_allow_html=True,
+  )
       
 # ---------- ตั้งค่า ----------
 EGGS_URL = "https://kkussa.kku.ac.th/profile/"
