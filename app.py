@@ -1313,6 +1313,7 @@ def _personal_card(data, p):
         f'<div><b>วิธีคิด</b>{clean(c["mind"], 120)}</div>'
         f'<div><b>เส้นทาง</b>{clean(c["path"], 200)}</div>'
     )
+    
     sparks = "".join(
         f'<span style="left:{(i * 23 + 4) % 100}%;bottom:{(i * 17) % 40}%;'
         f'width:{3 + (i * 3) % 5}px;height:{3 + (i * 3) % 5}px;'
@@ -1345,7 +1346,181 @@ def _personal_card(data, p):
         f'<div class="aura"></div><div class="inner">{front}{back}</div>'
         f'<div class="pspark">{sparks}</div><div class="det" hidden>{detail}</div></div>'
     )
+    
+# ---------- การ์ดแชร์ (IG Story) แบบไม่เห็นข้อมูลส่วนตัว ----------
+_PII = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\d{6,}")
 
+
+def _safe(x, limit):
+    """ลบอีเมลและตัวเลขยาวๆ (เช่น รหัสนักศึกษา) ออกก่อนแสดงผล"""
+    return clean(_PII.sub("", str(x or "")), limit)
+
+
+def _share_section(data, p):
+    sc = p["scores"]
+    chips = "".join(
+        f'<span class="sc-chip" style="--c:{color}"><i></i>{k} <b>{sc[k] if sc[k] else "–"}</b></span>'
+        for k, _, color in DIMS
+    )
+    pnum, pname = CARD_INFO[p["personal"]["key"]]
+    skills = ""
+    for c in p["skills"]:
+        num, name = CARD_INFO[c["key"]]
+        skills += (
+            f'<div class="sc-skill" style="--c:{DIM_COLOR[c["dim"]]}">'
+            f'<span>{c["dim"]} · {DIM_NAME[c["dim"]]}</span><b>{num} · {name}</b></div>'
+        )
+    recs = [
+        _safe(s.get("name"), 30)
+        for s in (data.get("careers") or [])
+        if isinstance(s, dict) and s.get("name")
+    ][:3]
+    rec_html = f'<div class="sc-rec">สายงานที่น่าสนใจ: {" · ".join(recs)}</div>' if recs else ""
+    sparks = "".join(
+        f'<span style="left:{(i * 31 + 6) % 92}%;top:{(i * 43 + 4) % 92}%;font-size:{8 + (i * 5) % 8}px">✦</span>'
+        for i in range(12)
+    )
+    return (
+        '<section class="share">'
+        '<div class="share-head">SHAREABLE CARD</div>'
+        '<div class="share-sub">การ์ดนี้ไม่มีชื่อ รหัสนักศึกษา อีเมล หรือเกรด แชร์ลง IG Story ได้สบายใจ</div>'
+        '<div class="sc-frame"><div id="shareStage"><div id="shareCard">'
+        '<div class="sc-inner"></div>'
+        f'<div class="sc-spark">{sparks}</div>'
+        '<div class="sc-kick">KKU CHRISTMAS 2026 · EGGS CAREER CHECK</div>'
+        f'<div class="sc-emoji">{_safe(data.get("emoji") or "🎄", 8)}</div>'
+        f'<div class="sc-class">{_safe(data.get("class_name"), 40)}</div>'
+        f'<div class="sc-tag">{_safe(data.get("tagline"), 45)}</div>'
+        f'<div class="sc-career">สายที่ฝัน: {_safe(p["career"], 40)}</div>'
+        f'<div class="sc-radar">{radar_svg(sc)}</div>'
+        f'<div class="sc-chips">{chips}</div>'
+        '<div class="sc-personal"><small>PERSONAL CARD · ไพ่ประจำตัว</small>'
+        f'<b>{pnum} · {pname}</b><span>{clean(p["personal"]["theme"], 60)}</span></div>'
+        f'<div class="sc-skills">{skills}</div>'
+        f"{rec_html}"
+        '<div class="sc-foot">เป็นกิจกรรมสนุก ไม่ใช่การประเมินทางการ</div>'
+        "</div></div></div>"
+        '<button class="share-btn" id="shareBtn" type="button">📸 บันทึกภาพการ์ดไปแชร์</button>'
+        '<div class="share-msg" id="shareMsg"></div>'
+        '<div class="share-out" id="shareOut" hidden></div>'
+        "</section>"
+    )
+
+
+SHARE_CSS = """
+.share { position: relative; margin-top: 22px; text-align: center; }
+.share-head { font-family: 'Cinzel', serif; letter-spacing: .14em; font-size: .8rem; color: #E5C158; }
+.share-sub { font-size: .78rem; color: #C9B98A; margin: 4px 0 12px; }
+.sc-frame { position: relative; width: 100%; height: 640px; overflow: hidden; }
+#shareStage { width: 360px; margin: 0 auto; transform-origin: top center; }
+#shareCard {
+    position: relative; width: 360px; height: 640px; overflow: hidden; border-radius: 26px;
+    border: 2px solid #E5C158; padding: 26px 22px 20px; display: flex; flex-direction: column;
+    align-items: center; text-align: center; color: #F3E6C4;
+    font-family: 'IBM Plex Sans Thai', 'Prompt', sans-serif;
+    background: radial-gradient(90% 45% at 50% 0%, rgba(229,193,88,.18), rgba(229,193,88,0) 70%),
+        linear-gradient(170deg, #163d2d 0%, #0F291E 50%, #0A1912 100%);
+}
+.sc-inner { position: absolute; top: 8px; left: 8px; right: 8px; bottom: 8px; border: 1px solid rgba(229,193,88,.35); border-radius: 20px; }
+.sc-spark { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
+.sc-spark span { position: absolute; color: #E5C158; opacity: .35; }
+.sc-kick, .sc-emoji, .sc-class, .sc-tag, .sc-career, .sc-radar, .sc-chips, .sc-personal, .sc-skills, .sc-rec, .sc-foot { position: relative; }
+.sc-kick { font-family: 'Cinzel', serif; font-size: .58rem; letter-spacing: .2em; color: #C9A64A; }
+.sc-emoji { font-size: 2.1rem; line-height: 1.25; margin-top: 6px; }
+.sc-class { font-size: 1.35rem; font-weight: 600; color: #E5C158; line-height: 1.3; }
+.sc-tag { font-size: .8rem; color: #D9E4DD; margin-top: 2px; }
+.sc-career { margin-top: 6px; background: #B3263E; color: #fff; border-radius: 999px; padding: 3px 12px; font-size: .76rem; }
+.sc-radar svg { display: block; width: 180px; height: 161px; max-width: none; margin: 6px auto 0; }
+.sc-chips { display: flex; justify-content: center; gap: 6px; margin-top: 4px; }
+.sc-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: .72rem;
+    background: rgba(255,255,255,.08); border: 1px solid var(--c); }
+.sc-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); display: inline-block; }
+.sc-chip b { color: #E5C158; }
+.sc-personal { width: 100%; margin-top: 10px; padding: 8px 10px; border: 1.5px solid #E5C158; border-radius: 14px; background: rgba(229,193,88,.1); }
+.sc-personal small { display: block; font-family: 'Cinzel', serif; font-size: .58rem; letter-spacing: .14em; color: #C9A64A; }
+.sc-personal b { display: block; font-family: 'Cinzel', serif; font-size: 1.12rem; color: #F6E7B4; margin: 2px 0; }
+.sc-personal span { display: block; font-size: .7rem; color: #D9E4DD; }
+.sc-skills { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.sc-skill { text-align: left; padding: 5px 8px; border-radius: 10px; border-left: 3px solid var(--c); background: rgba(255,255,255,.06); }
+.sc-skill span { display: block; font-size: .58rem; color: #C9B98A; }
+.sc-skill b { display: block; font-family: 'Cinzel', serif; font-size: .72rem; color: #F6E7B4; line-height: 1.3; }
+.sc-rec { margin-top: 8px; font-size: .68rem; line-height: 1.5; color: #D9E4DD; }
+.sc-foot { margin-top: auto; font-size: .58rem; color: #9FB3A8; }
+.share-btn { margin-top: 14px; padding: 12px 24px; border: 0; border-radius: 999px; font-weight: 600; font-size: 1rem; color: #0A1912;
+    background: linear-gradient(90deg, #F3D77E, #E5C158 50%, #C9A64A); box-shadow: 0 6px 22px rgba(229,193,88,.35); transition: transform .2s, opacity .2s; }
+.share-btn:hover:not(:disabled) { transform: translateY(-2px); }
+.share-btn:disabled { opacity: .6; cursor: default; }
+.share-msg { font-size: .78rem; color: #C9B98A; margin-top: 8px; line-height: 1.5; }
+.share-out img { width: 100%; max-width: 220px; margin-top: 10px; border-radius: 12px; border: 1px solid rgba(229,193,88,.5); }
+"""
+
+SHARE_JS = """
+<script>
+(function () {
+  var root = document.getElementById('root');
+  var stage = document.getElementById('shareStage');
+  var card = document.getElementById('shareCard');
+  var btn = document.getElementById('shareBtn');
+  var msg = document.getElementById('shareMsg');
+  var out = document.getElementById('shareOut');
+  if (!card || !btn) return;
+  var LABEL = '📸 บันทึกภาพการ์ดไปแชร์';
+
+  /* ย่อการ์ดให้พอดีจอมือถือ (ตอนบันทึกจะใช้ขนาดเต็มเสมอ) */
+  function scale() {
+    var k = Math.min(1, (root.clientWidth - 8) / 360);
+    stage.style.transform = 'scale(' + k + ')';
+    stage.parentNode.style.height = Math.ceil(640 * k) + 'px';
+  }
+  window.addEventListener('resize', scale);
+  scale();
+
+  function loadLib() {
+    return new Promise(function (res, rej) {
+      if (window.html2canvas) return res();
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+      s.onload = res; s.onerror = rej;
+      document.head.appendChild(s);
+    });
+  }
+
+  btn.addEventListener('click', function () {
+    btn.disabled = true;
+    btn.textContent = 'กำลังสร้างภาพ...';
+    msg.textContent = '';
+    loadLib()
+      .then(function () { return document.fonts ? document.fonts.ready : null; })
+      .then(function () {
+        return html2canvas(card, {
+          scale: 3, width: 360, height: 640, backgroundColor: '#0A1912',
+          useCORS: true, scrollX: 0, scrollY: -window.scrollY,
+          onclone: function (doc) {
+            var s = doc.getElementById('shareStage');
+            if (s) s.style.transform = 'none';
+          }
+        });
+      })
+      .then(function (canvas) {
+        var url = canvas.toDataURL('image/png');
+        var a = document.createElement('a');
+        a.href = url; a.download = 'eggs-tarot-card.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        out.innerHTML = '<img src="' + url + '" alt="การ์ดผลลัพธ์ EGGS สำหรับแชร์">';
+        out.hidden = false;
+        msg.textContent = 'บันทึกแล้ว! ถ้าไฟล์ไม่โหลดเอง (เช่น บน iPhone) ให้กดค้างที่รูปด้านล่าง แล้วเลือก "บันทึกรูปภาพ"';
+      })
+      .catch(function () {
+        msg.textContent = 'สร้างภาพไม่สำเร็จ ลองกดใหม่อีกครั้ง หรือแคปหน้าจอการ์ดแทนนะ';
+      })
+      .then(function () {
+        btn.disabled = false;
+        btn.textContent = LABEL;
+      });
+  });
+})();
+</script>
+"""
 
 def render_result_page(data):
     """หน้า HTML เต็มของการ์ด Radar + ไพ่ 5 ใบ (ใช้กับ components.html)"""
@@ -1377,16 +1552,17 @@ def render_result_page(data):
     return (
         '<!doctype html><html lang="th"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        f"<style>{RESULT_CSS}</style></head><body>"
-        f'<div id="root">{_char_section(data, p)}{tarot}</div>'
-        f"{RESULT_JS}</body></html>"
+        f"<style>{RESULT_CSS}{SHARE_CSS}</style></head><body>"
+        f'<div id="root">{_char_section(data, p)}{tarot}{_share_section(data, p)}</div>'
+        f"{RESULT_JS}{SHARE_JS}</body></html>"
+
     )
 
 
 def show_result(data):
     page = render_result_page(data)
     if page:
-        components.html(page, height=2000, scrolling=False)
+        components.html(page, height=2800, scrolling=False)
     report = render_report(data)
     if report:
         st.markdown(report, unsafe_allow_html=True)
