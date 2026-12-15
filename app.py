@@ -138,11 +138,6 @@ st.markdown(
 """,
     unsafe_allow_html=True,
 )
-.hero {
-    background: #12372A; color: #FBFAF7; border-radius: 18px;
-    padding: 26px 22px 22px; margin-bottom: 18px;
-    border-bottom: 5px solid #E0B45A;
-}
 .hero h1 { color: #FBFAF7; font-size: 1.7rem; margin: 0 0 6px; font-weight: 600; }
 .hero p { color: #D9E4DD; margin: 0; font-size: 1rem; line-height: 1.5; }
 .step-title { font-weight: 600; font-size: 1.1rem; margin: 22px 0 6px; }
