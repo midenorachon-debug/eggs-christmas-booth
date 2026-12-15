@@ -88,57 +88,72 @@ BGM_JS = r"""
   var btn = d.createElement("button");
   btn.id = "eggs-mute-btn";
   btn.type = "button";
-  btn.setAttribute("aria-label", "เปิด/ปิดเสียงเพลง");
+  btn.setAttribute("aria-label", "เปิด/ปิดเพลง");
   d.body.appendChild(btn);
 
-  var userMuted = false;
+  var manualStop = false;
 
-  function isSoundOn() {
+  function isPlayingSound() {
     return !audio.paused && !audio.muted;
   }
 
   function icon() {
-    btn.textContent = isSoundOn() ? "🔊" : "🔇";
+    btn.textContent = isPlayingSound() ? "🔊" : "🔇";
   }
 
-  function playWithSound() {
+  function startMusic() {
+    manualStop = false;
     audio.muted = false;
-    var p = audio.play();
-    if (p && p.then) {
-      p.then(function () {
+    if (audio.paused) {
+      var p = audio.play();
+      if (p && p.then) {
+        p.then(function () {
+          icon();
+        }).catch(function () {
+          icon();
+        });
+      } else {
         icon();
-      }).catch(function () {
-        icon();
-      });
+      }
     } else {
       icon();
     }
+  }
+
+  function stopMusic() {
+    manualStop = true;
+    audio.pause();
+    icon();
   }
 
   btn.addEventListener("click", function (e) {
     e.preventDefault();
     e.stopPropagation();
 
-    if (isSoundOn()) {
-      userMuted = true;
-      audio.muted = true;
-      audio.pause();
-      icon();
+    if (isPlayingSound()) {
+      stopMusic();
     } else {
-      userMuted = false;
-      playWithSound();
+      startMusic();
     }
   });
 
-  audio.addEventListener("play", icon);
-  audio.addEventListener("pause", icon);
-  audio.addEventListener("volumechange", icon);
+  audio.addEventListener("play", function () {
+    icon();
+  });
+
+  audio.addEventListener("pause", function () {
+    icon();
+  });
+
+  audio.addEventListener("volumechange", function () {
+    icon();
+  });
 
   function firstGesture(e) {
     if (btn.contains(e.target)) return;
-    if (userMuted) return;
+    if (manualStop) return;
     if (audio.paused) {
-      playWithSound();
+      startMusic();
     }
   }
 
@@ -146,7 +161,7 @@ BGM_JS = r"""
   d.addEventListener("touchend", firstGesture, true);
 
   icon();
-  playWithSound();
+  startMusic();
 })();
 """.replace("__CSS__", json.dumps(BGM_CSS)).replace("__URL__", json.dumps(BGM_URL))
 
