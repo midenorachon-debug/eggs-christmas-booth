@@ -657,42 +657,21 @@ st.markdown(
 """,
     unsafe_allow_html=True,
 )
-st.markdown(
-    """
-    <style>
-    /* จัดการแบนเนอร์ Web & Mobile */
-    .banner-wrap {
-        margin-bottom: 18px;
-        border-radius: 18px;
-        overflow: hidden;
-    }
-    .banner-wrap img {
-        display: block;
-        width: 100%;
-        height: auto;
-    }
-    .banner-mobile {
-        display: none;
-    }
-
-    /* เมื่อหน้าจอเล็กกว่า 600px (มือถือ) ให้สลับไปใช้รูป Mobile */
-    @media (max-width: 600px) {
-        .banner-web {
-            display: none !important;
-        }
-        .banner-mobile {
-            display: block !important;
-        }
-    }
-    </style>
-
-    <div class="banner-wrap">
-        <img src="https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/Banner%2BHorizontalBorderWeb.png" alt="EGGS Career Check" class="banner-web" />
-        <img src="https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/Banner%2BHorizontalBorderMobile.png" alt="EGGS Career Check" class="banner-mobile" />
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+# ---------- แบนเนอร์เปิด ----------
+st.markdown("""<style>
+.banner-wrap { margin-bottom: 18px; border-radius: 18px; overflow: hidden; }
+.banner-wrap img { display: block; width: 100%; height: auto; }
+.banner-mobile { display: none; }
+@media (max-width: 600px) {
+  .banner-web { display: none !important; }
+  .banner-mobile { display: block !important; }
+}
+</style>
+<div class="banner-wrap">
+  <img src="https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/Banner%2BHorizontalBorderWeb.png" alt="EGGS Career Check" class="banner-web" />
+  <img src="https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/Banner%2BHorizontalBorderMobile.png" alt="EGGS Career Check" class="banner-mobile" />
+</div>""", unsafe_allow_html=True)
+# ---------- แบนเนอร์ปิด ----------
 # ---------- ข้อมูล EGGS (4 ด้าน + 22 สมรรถนะย่อย) ----------
 DIMS = [
     ("E", "Entrepreneurial", "#F07A3C"),
