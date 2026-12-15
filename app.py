@@ -102,42 +102,30 @@ st.set_page_config(page_title="EGGS Career Check", page_icon="🎄", layout="cen
 st.markdown(
     """
 <style>
-.hero-banner-desktop {
-    display: block;
-    width: 100%;
-    height: auto;
-    margin: 0 auto 18px auto;
-    border-radius: 18px;
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap');
+html, body, [class*="css"], .stMarkdown, button, input, textarea {
+    font-family: 'Prompt', sans-serif !important;
 }
-.hero-banner-mobile {
-    display: none;
-    width: 100%;
-    height: auto;
-    margin: 0 auto 18px auto;
-    border-radius: 18px;
+.block-container { padding-top: 1.2rem; max-width: 760px; }
+.stApp {
+    background-color: #12372A;
+    background-image: url("https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/red-bg.jpg");
+    background-size: cover;
+    background-position: center 65%;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
 }
 
 @media (max-width: 600px) {
-    .hero-banner-desktop {
-        display: none;
-    }
-    .hero-banner-mobile {
-        display: block;
+    .stApp {
+        background-position: center center;
     }
 }
-</style>
-
-<div class="reveal">
-  <img class="hero-banner-desktop"
-       src="https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/Banner+HorizontalBorderWeb.png"
-       alt="EGGS Career Check" />
-  <img class="hero-banner-mobile"
-       src="https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/Banner+HorizontalBorderMobile.png"
-       alt="EGGS Career Check" />
-</div>
-""",
-    unsafe_allow_html=True,
-)
+.hero {
+    background: #12372A; color: #FBFAF7; border-radius: 18px;
+    padding: 26px 22px 22px; margin-bottom: 18px;
+    border-bottom: 5px solid #E0B45A;
+}
 .hero h1 { color: #FBFAF7; font-size: 1.7rem; margin: 0 0 6px; font-weight: 600; }
 .hero p { color: #D9E4DD; margin: 0; font-size: 1rem; line-height: 1.5; }
 .step-title { font-weight: 600; font-size: 1.1rem; margin: 22px 0 6px; }
