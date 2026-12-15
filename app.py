@@ -36,7 +36,7 @@ html, body, [class*="css"], .stMarkdown, button, input, textarea {
     background-color: #12372A;
     background-image: url("https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/red-bg.jpg");
     background-size: cover;
-    background-position: center 65%;
+    background-position: center 95%;
     background-repeat: no-repeat;
     background-attachment: fixed;
 }
