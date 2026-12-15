@@ -445,17 +445,34 @@ def analyze(uploaded, career):
 
 
 def parse_result(text):
-    """แปลงคำตอบ JSON ของ AI ถ้าแปลงไม่ได้ จะแสดงเป็นข้อความธรรมดา"""
+    """แปลงคำตอบ JSON ของ AI ให้ทนทาน ไม่หลุดเป็น raw text"""
+    if not text:
+        return {"analysis": "ไม่มีข้อมูลตอบกลับจากระบบ"}
+    
     cleaned = text.strip()
-    start, end = cleaned.find("{"), cleaned.rfind("}")
-    if start != -1 and end > start:
+    
+    # ลบแท็ก ```json หรือ ``` ที่ AI อาจจะเผลอใส่มา
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```[a-zA-Z]*\n?", "", cleaned)
+        cleaned = re.sub(r"\n?```$", "", cleaned)
+        cleaned = cleaned.strip()
+
+    # ตัดเอาเฉพาะเนื้อหาตั้งแต่ { ตัวแรก ถึง } ตัวสุดท้าย
+    start = cleaned.find("{")
+    end = cleaned.rfind("}")
+    if start != -1 and end != -1 and end > start:
         cleaned = cleaned[start:end + 1]
+
     try:
         data = json.loads(cleaned)
-        if isinstance(data, dict) and (data.get("fit_summary") or data.get("analysis")):
-            return data
+        if isinstance(data, dict):
+            # ตรวจสอบว่ามีข้อมูลหลักสำหรับการวาดไพ่และเรดาร์
+            if "class_name" in data or "fit_summary" in data:
+                return data
     except Exception:
         pass
+
+    # กรณีฉุกเฉินถ้าแปลง JSON ไม่ผ่านจริง ๆ
     return {"analysis": text}
 
 
