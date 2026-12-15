@@ -26,7 +26,64 @@ def get_audio_base64(path: str) -> str:
     return base64.b64encode(f.read()).decode("utf-8")
 
 # ---------- เพลง Icon เริ่ม ----------
+if os.path.exists(AUDIO_PATH):
+  b64_audio = get_audio_base64(AUDIO_PATH)
+  st.markdown(
+      f"""
+        <audio id="eggs-bgm" autoplay loop playsinline preload="auto">
+            <source src="data:audio/mpeg;base64,{b64_audio}" type="audio/mpeg">
+        </audio>
 
+        <button id="eggs-mute-btn" type="button" aria-label="Toggle Music">🔊</button>
+
+
+
+        <script>
+            (function() {{
+                const audio = document.getElementById("eggs-bgm");
+                const btn = document.getElementById("eggs-mute-btn");
+                if (!audio || !btn) return;
+
+                audio.volume = 0.35;
+                let userPaused = false;
+
+                const updateIcon = () => {{
+                    btn.textContent = (audio.paused || audio.muted) ? "🔇" : "🔊";
+                }};
+
+                const tryPlay = () => {{
+                    if (userPaused) return;
+                    audio.play().then(updateIcon).catch(updateIcon);
+                }};
+
+                tryPlay();
+
+                const unlock = () => {{
+                    if (!userPaused) tryPlay();
+                    document.removeEventListener("click", unlock);
+                    document.removeEventListener("touchstart", unlock);
+                    document.removeEventListener("keydown", unlock);
+                }};
+                document.addEventListener("click", unlock, {{ passive: true }});
+                document.addEventListener("touchstart", unlock, {{ passive: true }});
+                document.addEventListener("keydown", unlock, {{ passive: true }});
+
+                btn.addEventListener("click", (e) => {{
+                    e.stopPropagation();
+                    if (audio.paused) {{
+                        userPaused = false;
+                        audio.play().then(updateIcon);
+                    }} else {{
+                        userPaused = true;
+                        audio.pause();
+                        updateIcon();
+                    }}
+                }});
+            }})();
+        </script>
+        """,
+      unsafe_allow_html=True,
+  )
 # ---------- เพลง Icon จบ ----------
 
 # ---------- ตั้งค่า ----------
