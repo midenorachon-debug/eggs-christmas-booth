@@ -39,7 +39,7 @@ if os.path.exists(AUDIO_PATH):
         <style>
             #eggs-mute-btn {{
                 position: fixed;
-                bottom: 20px;
+                bottom: 74px;
                 right: 20px;
                 z-index: 999999;
                 width: 46px;
