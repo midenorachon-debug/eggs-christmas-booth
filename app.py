@@ -410,7 +410,8 @@ def analyze(uploaded, career):
     
     if is_pdf:
         pdf_text = extract_first_page_text(uploaded.getvalue())
-        if pdf_text and len(pdf_text.strip()) > 50:
+        # ปรับลดจาก 50 เหลือ > 10 ตัวอักษร เพื่อให้ส่ง Text เสมอถ้ามีตัวหนังสือ
+        if pdf_text and len(pdf_text.strip()) > 10:
             contents = [
                 f"นี่คือข้อมูลคะแนน EGGS จากหน้าแรกของนักศึกษา:\n\n{pdf_text}\n\n"
                 f"อาชีพที่อยากทำคือ: {career}\nช่วยวิเคราะห์ตามคำแนะนำด้านบนให้หน่อย"
@@ -420,11 +421,6 @@ def analyze(uploaded, career):
                 types.Part.from_bytes(data=uploaded.getvalue(), mime_type=uploaded.type),
                 f"นี่คือผล EGGS ของคุณ อาชีพที่คุณอยากทำคือ: {career}\nช่วยวิเคราะห์ให้หน่อย",
             ]
-    else:
-        contents = [
-            types.Part.from_bytes(data=uploaded.getvalue(), mime_type=uploaded.type),
-            f"นี่คือผล EGGS ของคุณ อาชีพที่คุณอยากทำคือ: {career}\nช่วยวิเคราะห์ให้หน่อย",
-        ]
 
     config = types.GenerateContentConfig(
         system_instruction=SYSTEM_PROMPT,
