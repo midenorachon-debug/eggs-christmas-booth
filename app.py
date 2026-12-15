@@ -112,7 +112,6 @@ if os.path.exists(AUDIO_PATH):
         """,
       unsafe_allow_html=True,
   )
-  )
       
 # ---------- ตั้งค่า ----------
 EGGS_URL = "https://kkussa.kku.ac.th/profile/"
