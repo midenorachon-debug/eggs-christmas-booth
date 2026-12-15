@@ -659,23 +659,40 @@ st.markdown(
 )
 st.markdown(
     """
-<div class="hero">
-  <h1>🎄 EGGS Career Check</h1>
-  <p>เอาผล EGGS ของเรามาดูกันว่า อาชีพที่ฝันไว้ ต้องเสริมด้านไหนต่อดี</p>
-</div>
-""",
+    <style>
+    /* จัดการแบนเนอร์ Web & Mobile */
+    .banner-wrap {
+        margin-bottom: 18px;
+        border-radius: 18px;
+        overflow: hidden;
+    }
+    .banner-wrap img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+    .banner-mobile {
+        display: none;
+    }
+
+    /* เมื่อหน้าจอเล็กกว่า 600px (มือถือ) ให้สลับไปใช้รูป Mobile */
+    @media (max-width: 600px) {
+        .banner-web {
+            display: none !important;
+        }
+        .banner-mobile {
+            display: block !important;
+        }
+    }
+    </style>
+
+    <div class="banner-wrap">
+        <img src="https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/Banner%2BHorizontalBorderWeb.png" alt="EGGS Career Check" class="banner-web" />
+        <img src="https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/Banner%2BHorizontalBorderMobile.png" alt="EGGS Career Check" class="banner-mobile" />
+    </div>
+    """,
     unsafe_allow_html=True,
 )
-
-_flakes = "".join(
-    f'<span style="left:{(i * 37) % 100}%;font-size:{9 + (i * 3) % 10}px;'
-    f'animation-duration:{9 + (i * 7) % 9}s;animation-delay:-{(i * 5) % 12}s;'
-    f'--drift:{(-1) ** i * (14 + (i * 11) % 30)}px">❄</span>'
-    for i in range(26)
-)
-st.markdown(f'<div class="snow-layer">{_flakes}</div>', unsafe_allow_html=True)
-
-
 # ---------- ข้อมูล EGGS (4 ด้าน + 22 สมรรถนะย่อย) ----------
 DIMS = [
     ("E", "Entrepreneurial", "#F07A3C"),
