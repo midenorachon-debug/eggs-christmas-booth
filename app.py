@@ -30,13 +30,12 @@ def get_audio_base64(path: str) -> str:
 
 # ===== EGGS BGM : START =====
 BGM_URL = (
-    "https://cdn.jsdelivr.net/gh/midenorachon-debug/eggs-christmas-booth@main/assets/"
+    "https://cdn.jsdelivr.net/gh/midenorachon-debug/eggs-christmas-booth@main/asestsassets/"
     + quote("Deck the Halls - Jingle Punks (No Copyright Music).mp3")
 )
 
-BGM_HTML = f"""
-<style>
-#eggs-sound-btn {{
+BGM_CSS = """
+#eggs-mute-btn {
     position: fixed;
     bottom: 74px;
     right: 20px;
@@ -60,10 +59,126 @@ BGM_HTML = f"""
         0 8px 20px rgba(0,0,0,0.30);
     transition: transform 0.2s ease, opacity 0.2s ease;
     -webkit-tap-highlight-color: transparent;
-}}
+}
 
-#eggs-sound-btn:hover {{
-    transform: scale(
+#eggs-mute-btn:hover {
+    transform: scale(1.06);
+}
+"""
+
+BGM_JS = r"""
+(function () {
+  var d = document;
+  if (d.getElementById("eggs-bgm")) return;
+
+  var style = d.createElement("style");
+  style.textContent = __CSS__;
+  d.head.appendChild(style);
+
+  var audio = d.createElement("audio");
+  audio.id = "eggs-bgm";
+  audio.src = __URL__;
+  audio.loop = true;
+  audio.preload = "auto";
+  audio.setAttribute("playsinline", "");
+  audio.volume = 0.35;
+  audio.muted = false;
+  d.body.appendChild(audio);
+
+  var btn = d.createElement("button");
+  btn.id = "eggs-mute-btn";
+  btn.type = "button";
+  btn.setAttribute("aria-label", "เปิด/ปิดเพลง");
+  d.body.appendChild(btn);
+
+  var manualStop = false;
+
+  function isPlayingSound() {
+    return !audio.paused && !audio.muted;
+  }
+
+  function icon() {
+    btn.textContent = isPlayingSound() ? "🔊" : "🔇";
+  }
+
+  function startMusic() {
+    manualStop = false;
+    audio.muted = false;
+    if (audio.paused) {
+      var p = audio.play();
+      if (p && p.then) {
+        p.then(function () {
+          icon();
+        }).catch(function () {
+          icon();
+        });
+      } else {
+        icon();
+      }
+    } else {
+      icon();
+    }
+  }
+
+  function stopMusic() {
+    manualStop = true;
+    audio.pause();
+    icon();
+  }
+
+  btn.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (isPlayingSound()) {
+      stopMusic();
+    } else {
+      startMusic();
+    }
+  });
+
+  audio.addEventListener("play", function () {
+    icon();
+  });
+
+  audio.addEventListener("pause", function () {
+    icon();
+  });
+
+  audio.addEventListener("volumechange", function () {
+    icon();
+  });
+
+  function firstGesture(e) {
+    if (btn.contains(e.target)) return;
+    if (manualStop) return;
+    if (audio.paused) {
+      startMusic();
+    }
+  }
+
+  d.addEventListener("click", firstGesture, true);
+  d.addEventListener("touchend", firstGesture, true);
+
+  icon();
+  startMusic();
+})();
+""".replace("__CSS__", json.dumps(BGM_CSS)).replace("__URL__", json.dumps(BGM_URL))
+
+components.html(
+    "<script>"
+    "(function() {"
+    "  var d = window.parent.document;"
+    "  if (d.getElementById('eggs-bgm-js')) return;"
+    "  var s = d.createElement('script');"
+    "  s.id = 'eggs-bgm-js';"
+    "  s.textContent = " + json.dumps(BGM_JS) + ";"
+    "  d.head.appendChild(s);"
+    "})();"
+    "</script>",
+    height=0,
+)
+# ===== EGGS BGM : END =====
       
 # ---------- ตั้งค่า ----------
 EGGS_URL = "https://kkussa.kku.ac.th/profile/"
