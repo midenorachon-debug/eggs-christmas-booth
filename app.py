@@ -1,13 +1,11 @@
 import base64
 import html
-import io
 import json
 import math
 import re
 import threading
 from datetime import datetime, timedelta, timezone
 
-from pypdf import PdfReader
 import streamlit as st
 import streamlit.components.v1 as components
 from google import genai
@@ -391,40 +389,17 @@ SYSTEM_PROMPT = """คุณเป็นซานต้าที่ปรึก�
 """.replace("%%SUBS%%", _SUB_TEXT)
 
 
-def extract_first_page_text(pdf_bytes):
-    """สกัดเฉพาะข้อความจากหน้า 1 ของ PDF เพื่อประหยัด Token"""
-    try:
-        reader = PdfReader(io.BytesIO(pdf_bytes))
-        if len(reader.pages) > 0:
-            return reader.pages[0].extract_text()
-    except Exception:
-        pass
-    return None
-
 def analyze(uploaded, career):
     client = get_client()
     if client is None:
         raise RuntimeError("ยังไม่ได้ตั้งค่า GEMINI_API_KEY ใน Secrets")
-    
-    is_pdf = uploaded.type == "application/pdf" or uploaded.name.lower().endswith(".pdf")
-    
-    if is_pdf:
-        pdf_text = extract_first_page_text(uploaded.getvalue())
-        # ปรับลดจาก 50 เหลือ > 10 ตัวอักษร เพื่อให้ส่ง Text เสมอถ้ามีตัวหนังสือ
-        if pdf_text and len(pdf_text.strip()) > 10:
-            contents = [
-                f"นี่คือข้อมูลคะแนน EGGS จากหน้าแรกของนักศึกษา:\n\n{pdf_text}\n\n"
-                f"อาชีพที่อยากทำคือ: {career}\nช่วยวิเคราะห์ตามคำแนะนำด้านบนให้หน่อย"
-            ]
-        else:
-            contents = [
-                types.Part.from_bytes(data=uploaded.getvalue(), mime_type=uploaded.type),
-                f"นี่คือผล EGGS ของคุณ อาชีพที่คุณอยากทำคือ: {career}\nช่วยวิเคราะห์ให้หน่อย",
-            ]
-
+    contents = [
+        types.Part.from_bytes(data=uploaded.getvalue(), mime_type=uploaded.type),
+        f"นี่คือผล EGGS ของคุณ อาชีพที่คุณอยากทำคือ: {career}\nช่วยวิเคราะห์ให้หน่อย",
+    ]
     config = types.GenerateContentConfig(
         system_instruction=SYSTEM_PROMPT,
-        max_output_tokens=1500,
+        max_output_tokens=6000,
         response_mime_type="application/json",
     )
     last_error = None
@@ -441,41 +416,17 @@ def analyze(uploaded, career):
 
 
 def parse_result(text):
-    """แปลง JSON ของ AI พร้อมระบบซ่อมแซมกรณี JSON ขาดตอนหรือไม่สมบูรณ์"""
-    if not text:
-        return {"analysis": "ไม่มีข้อมูลตอบกลับจากระบบ"}
-    
+    """แปลงคำตอบ JSON ของ AI ถ้าแปลงไม่ได้ จะแสดงเป็นข้อความธรรมดา"""
     cleaned = text.strip()
-    
-    # ลบแท็ก code markdown ออก
-    if "```" in cleaned:
-        cleaned = re.sub(r"```(?:json)?", "", cleaned).strip()
-
-    start = cleaned.find("{")
-    if start != -1:
-        cleaned = cleaned[start:]
-    
-    # 1. ลองแปลงรอบแรกแบบปกติ
+    start, end = cleaned.find("{"), cleaned.rfind("}")
+    if start != -1 and end > start:
+        cleaned = cleaned[start:end + 1]
     try:
-        return json.loads(cleaned, strict=False)
+        data = json.loads(cleaned)
+        if isinstance(data, dict) and (data.get("fit_summary") or data.get("analysis")):
+            return data
     except Exception:
         pass
-
-    # 2. กรณี JSON โดนตัดท้าย (พยายามเติมปีกกาปิดโครงสร้าง)
-    for patch in ["}", '"}', '"]}', '"}]}', '"]}}', '"}]}}}']:
-        try:
-            return json.loads(cleaned + patch, strict=False)
-        except Exception:
-            continue
-
-    # 3. กรณีมี Escape String หรือเครื่องหมายคำพูดซ้อน
-    try:
-        fixed = re.sub(r'[\r\n\t]', ' ', cleaned)
-        return json.loads(fixed, strict=False)
-    except Exception:
-        pass
-
-    # ถ้าซ่อมไม่ผ่านจริง ๆ จึงส่งข้อความเดิมกลับไป
     return {"analysis": text}
 
 
@@ -1782,6 +1733,9 @@ if go:
                 with st.spinner("ซานต้ากำลังอ่านผลของคุณ รอแป๊บนะ 🎅"):
                     raw = analyze(uploaded, career.strip())
                     data = parse_result(raw)
+                    if not data.get("fit_summary"):
+                        raw = analyze(uploaded, career.strip())
+                        data = parse_result(raw)
                 data["career"] = career.strip()
                 st.session_state["result"] = data
                 st.session_state["demo"] = False
