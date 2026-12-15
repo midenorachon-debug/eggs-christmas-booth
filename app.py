@@ -82,54 +82,71 @@ BGM_JS = r"""
   audio.preload = "auto";
   audio.setAttribute("playsinline", "");
   audio.volume = 0.35;
+  audio.muted = false;
   d.body.appendChild(audio);
 
   var btn = d.createElement("button");
   btn.id = "eggs-mute-btn";
   btn.type = "button";
-  btn.setAttribute("aria-label", "เปิด/ปิดเพลง");
+  btn.setAttribute("aria-label", "เปิด/ปิดเสียงเพลง");
   d.body.appendChild(btn);
 
-  var userPaused = false;
+  var userMuted = false;
 
-  function icon() {
-    btn.textContent = audio.paused ? "🔇" : "🔊";
+  function isSoundOn() {
+    return !audio.paused && !audio.muted;
   }
 
-  function tryPlay() {
-    if (userPaused || !audio.paused) return;
+  function icon() {
+    btn.textContent = isSoundOn() ? "🔊" : "🔇";
+  }
+
+  function playWithSound() {
+    audio.muted = false;
     var p = audio.play();
     if (p && p.then) {
-      p.then(icon).catch(icon);
+      p.then(function () {
+        icon();
+      }).catch(function () {
+        icon();
+      });
+    } else {
+      icon();
     }
   }
 
   btn.addEventListener("click", function (e) {
     e.preventDefault();
     e.stopPropagation();
-    if (audio.paused) {
-      userPaused = false;
-      tryPlay();
-    } else {
-      userPaused = true;
+
+    if (isSoundOn()) {
+      userMuted = true;
+      audio.muted = true;
       audio.pause();
+      icon();
+    } else {
+      userMuted = false;
+      playWithSound();
     }
-    icon();
   });
 
   audio.addEventListener("play", icon);
   audio.addEventListener("pause", icon);
+  audio.addEventListener("volumechange", icon);
 
   function firstGesture(e) {
     if (btn.contains(e.target)) return;
-    tryPlay();
+    if (userMuted) return;
+    if (audio.paused) {
+      playWithSound();
+    }
   }
 
   d.addEventListener("click", firstGesture, true);
   d.addEventListener("touchend", firstGesture, true);
 
   icon();
-  tryPlay();
+  playWithSound();
 })();
 """.replace("__CSS__", json.dumps(BGM_CSS)).replace("__URL__", json.dumps(BGM_URL))
 
