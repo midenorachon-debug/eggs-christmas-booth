@@ -30,7 +30,7 @@ def get_audio_base64(path: str) -> str:
 
 # ===== EGGS BGM : START =====
 BGM_URL = (
-    "https://cdn.jsdelivr.net/gh/midenorachon-debug/eggs-christmas-booth@main/assets/"
+    "https://cdn.jsdelivr.net/gh/midenorachon-debug/eggs-christmas-booth@main/asestsassets/"
     + quote("Deck the Halls - Jingle Punks (No Copyright Music).mp3")
 )
 
@@ -68,64 +68,81 @@ BGM_CSS = """
 
 BGM_JS = r"""
 (function () {
-  var doc = window.parent ? window.parent.document : document;
+  var d = document;
+  if (d.getElementById("eggs-bgm")) return;
 
-  var style = doc.getElementById("eggs-bgm-style");
-  if (!style) {
-    style = doc.createElement("style");
-    style.id = "eggs-bgm-style";
-    style.textContent = __CSS__;
-    doc.head.appendChild(style);
-  }
+  var style = d.createElement("style");
+  style.textContent = __CSS__;
+  d.head.appendChild(style);
 
-  var audio = doc.getElementById("eggs-bgm");
-  if (!audio) {
-    audio = doc.createElement("audio");
-    audio.id = "eggs-bgm";
-    audio.src = __URL__;
-    audio.loop = true;
-    audio.preload = "auto";
-    audio.setAttribute("playsinline", "");
-    audio.volume = 0.35;
-    doc.body.appendChild(audio);
-  }
+  var audio = d.createElement("audio");
+  audio.id = "eggs-bgm";
+  audio.src = __URL__;
+  audio.loop = true;
+  audio.preload = "auto";
+  audio.setAttribute("playsinline", "");
+  audio.volume = 0.35;
+  d.body.appendChild(audio);
 
-  var btn = doc.getElementById("eggs-mute-btn");
-  if (!btn) {
-    btn = doc.createElement("button");
-    btn.id = "eggs-mute-btn";
-    btn.type = "button";
-    btn.setAttribute("aria-label", "เปิด/ปิดเพลง");
-    doc.body.appendChild(btn);
-  }
+  var btn = d.createElement("button");
+  btn.id = "eggs-mute-btn";
+  btn.type = "button";
+  btn.setAttribute("aria-label", "เปิด/ปิดเพลง");
+  d.body.appendChild(btn);
 
-  function renderIcon() {
+  function icon() {
     btn.textContent = audio.paused ? "🔇" : "🔊";
   }
 
-  function togglePlay(e) {
-    if (e) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
+  btn.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+
     if (audio.paused) {
       audio.muted = false;
-      audio.play().then(renderIcon).catch(renderIcon);
+      var p = audio.play();
+      if (p && p.then) {
+        p.then(icon).catch(icon);
+      } else {
+        icon();
+      }
     } else {
       audio.pause();
-      renderIcon();
+      icon();
     }
-  }
+  });
 
-  btn.onclick = togglePlay;
-  audio.onplay = renderIcon;
-  audio.onpause = renderIcon;
-  renderIcon();
+  audio.addEventListener("play", icon);
+  audio.addEventListener("pause", icon);
+
+  d.addEventListener("click", function unlockOnce(e) {
+    if (btn.contains(e.target)) return;
+    if (audio.paused) {
+      var p = audio.play();
+      if (p && p.then) {
+        p.then(function () {
+          icon();
+          d.removeEventListener("click", unlockOnce, true);
+        }).catch(icon);
+      }
+    }
+  }, true);
+
+  icon();
 })();
 """.replace("__CSS__", json.dumps(BGM_CSS)).replace("__URL__", json.dumps(BGM_URL))
 
 components.html(
-    "<script>" + BGM_JS + "</script>",
+    "<script>"
+    "(function() {"
+    "  var d = window.parent.document;"
+    "  if (d.getElementById('eggs-bgm-js')) return;"
+    "  var s = d.createElement('script');"
+    "  s.id = 'eggs-bgm-js';"
+    "  s.textContent = " + json.dumps(BGM_JS) + ";"
+    "  d.head.appendChild(s);"
+    "})();"
+    "</script>",
     height=0,
 )
 # ===== EGGS BGM : END =====
