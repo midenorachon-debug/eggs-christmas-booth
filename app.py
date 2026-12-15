@@ -30,12 +30,13 @@ def get_audio_base64(path: str) -> str:
 
 # ===== EGGS BGM : START =====
 BGM_URL = (
-    "https://cdn.jsdelivr.net/gh/midenorachon-debug/eggs-christmas-booth@main/asestsassets/"
+    "https://cdn.jsdelivr.net/gh/midenorachon-debug/eggs-christmas-booth@main/assets/"
     + quote("Deck the Halls - Jingle Punks (No Copyright Music).mp3")
 )
 
-BGM_CSS = """
-#eggs-mute-btn {
+BGM_HTML = f"""
+<style>
+#eggs-sound-btn {{
     position: fixed;
     bottom: 74px;
     right: 20px;
@@ -59,125 +60,48 @@ BGM_CSS = """
         0 8px 20px rgba(0,0,0,0.30);
     transition: transform 0.2s ease, opacity 0.2s ease;
     -webkit-tap-highlight-color: transparent;
-}
+}}
 
-#eggs-mute-btn:hover {
+#eggs-sound-btn:hover {{
     transform: scale(1.06);
-}
-"""
+}}
+</style>
 
-BGM_JS = r"""
-(function () {
-  var d = document;
-  if (d.getElementById("eggs-bgm")) return;
+<audio id="eggs-sound-audio" src="{BGM_URL}" loop preload="auto" playsinline></audio>
+<button id="eggs-sound-btn" type="button" aria-label="เปิด/ปิดเพลง">🔇</button>
 
-  var style = d.createElement("style");
-  style.textContent = __CSS__;
-  d.head.appendChild(style);
+<script>
+(function() {{
+  var audio = document.getElementById("eggs-sound-audio");
+  var btn = document.getElementById("eggs-sound-btn");
+  if (!audio || !btn) return;
 
-  var audio = d.createElement("audio");
-  audio.id = "eggs-bgm";
-  audio.src = __URL__;
-  audio.loop = true;
-  audio.preload = "auto";
-  audio.setAttribute("playsinline", "");
   audio.volume = 0.35;
-  audio.muted = false;
-  d.body.appendChild(audio);
 
-  var btn = d.createElement("button");
-  btn.id = "eggs-mute-btn";
-  btn.type = "button";
-  btn.setAttribute("aria-label", "เปิด/ปิดเพลง");
-  d.body.appendChild(btn);
+  function syncIcon() {{
+    btn.textContent = audio.paused ? "🔇" : "🔊";
+  }}
 
-  var manualStop = false;
-
-  function isPlayingSound() {
-    return !audio.paused && !audio.muted;
-  }
-
-  function icon() {
-    btn.textContent = isPlayingSound() ? "🔊" : "🔇";
-  }
-
-  function startMusic() {
-    manualStop = false;
-    audio.muted = false;
-    if (audio.paused) {
-      var p = audio.play();
-      if (p && p.then) {
-        p.then(function () {
-          icon();
-        }).catch(function () {
-          icon();
-        });
-      } else {
-        icon();
-      }
-    } else {
-      icon();
-    }
-  }
-
-  function stopMusic() {
-    manualStop = true;
-    audio.pause();
-    icon();
-  }
-
-  btn.addEventListener("click", function (e) {
+  btn.onclick = function(e) {{
     e.preventDefault();
     e.stopPropagation();
+    if (audio.paused) {{
+      audio.muted = false;
+      audio.play().then(syncIcon).catch(syncIcon);
+    }} else {{
+      audio.pause();
+      syncIcon();
+    }}
+  }};
 
-    if (isPlayingSound()) {
-      stopMusic();
-    } else {
-      startMusic();
-    }
-  });
+  audio.addEventListener("play", syncIcon);
+  audio.addEventListener("pause", syncIcon);
+  syncIcon();
+}})();
+</script>
+"""
 
-  audio.addEventListener("play", function () {
-    icon();
-  });
-
-  audio.addEventListener("pause", function () {
-    icon();
-  });
-
-  audio.addEventListener("volumechange", function () {
-    icon();
-  });
-
-  function firstGesture(e) {
-    if (btn.contains(e.target)) return;
-    if (manualStop) return;
-    if (audio.paused) {
-      startMusic();
-    }
-  }
-
-  d.addEventListener("click", firstGesture, true);
-  d.addEventListener("touchend", firstGesture, true);
-
-  icon();
-  startMusic();
-})();
-""".replace("__CSS__", json.dumps(BGM_CSS)).replace("__URL__", json.dumps(BGM_URL))
-
-components.html(
-    "<script>"
-    "(function() {"
-    "  var d = window.parent.document;"
-    "  if (d.getElementById('eggs-bgm-js')) return;"
-    "  var s = d.createElement('script');"
-    "  s.id = 'eggs-bgm-js';"
-    "  s.textContent = " + json.dumps(BGM_JS) + ";"
-    "  d.head.appendChild(s);"
-    "})();"
-    "</script>",
-    height=0,
-)
+st.markdown(BGM_HTML, unsafe_allow_html=True)
 # ===== EGGS BGM : END =====
       
 # ---------- ตั้งค่า ----------
