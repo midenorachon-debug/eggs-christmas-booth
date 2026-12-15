@@ -32,6 +32,20 @@ html, body, [class*="css"], .stMarkdown, button, input, textarea {
     font-family: 'Prompt', sans-serif !important;
 }
 .block-container { padding-top: 1.2rem; max-width: 760px; }
+.stApp {
+    background-color: #12372A;
+    background-image: url("https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/red-bg.jpg");
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+@media (max-width: 600px) {
+    .stApp {
+        background-position: center center;
+    }
+}
 .hero {
     background: #12372A; color: #FBFAF7; border-radius: 18px;
     padding: 26px 22px 22px; margin-bottom: 18px;
