@@ -659,8 +659,22 @@ st.markdown(
 )
 # ---------- แบนเนอร์เปิด ----------
 st.markdown("""<style>
-.banner-wrap { margin-bottom: 18px; border-radius: 18px; overflow: hidden; }
-.banner-wrap img { display: block; width: 100%; height: auto; }
+.banner-wrap {
+  width: min(960px, 96vw);
+  margin: -10px auto 18px auto;
+  display: flex;
+  justify-content: center;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.banner-wrap picture,
+.banner-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
 </style>
 <div class="banner-wrap">
   <picture>
