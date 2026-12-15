@@ -227,6 +227,78 @@ html, body, [class*="css"], .stMarkdown, button, input, textarea {
     .reveal { animation: none; }
     .st-key-demo_btn button, .st-key-demo_btn button::before { animation: none; }
 }
+/* ===== EGGS Liquid Glass v2 (Apple style) : START ===== */
+:root {
+    --eggs-glass-bg: linear-gradient(135deg,
+        rgba(255, 255, 255, 0.20) 0%,
+        rgba(255, 255, 255, 0.07) 45%,
+        rgba(60, 10, 10, 0.22) 100%);          /* ใสเกือบหมด มีแดงเข้มจางๆ ช่วยตัดกับหิมะ */
+    --eggs-glass-bg-strong: rgba(40, 8, 8, 0.28);
+    --eggs-glass-blur: blur(6px) saturate(180%) brightness(1.05);
+    --eggs-glass-rim:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.75),   /* แสงขอบบน */
+        inset 0 -1px 1px rgba(255, 255, 255, 0.25),    /* แสงขอบล่าง */
+        inset 0 0 0 1px rgba(255, 255, 255, 0.28),     /* ขอบแก้ว */
+        inset 0 0 24px rgba(255, 255, 255, 0.12),      /* แสงฟุ้งด้านใน */
+        0 12px 32px rgba(0, 0, 0, 0.30);               /* เงาด้านนอก */
+}
+
+/* กล่อง Expander / การ์ด / Alert */
+[data-testid="stExpander"],
+.glass-card,
+[data-testid="stAlert"],
+[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) {
+    background: var(--eggs-glass-bg) !important;
+    backdrop-filter: var(--eggs-glass-blur);
+    -webkit-backdrop-filter: var(--eggs-glass-blur);
+    border: none !important;
+    border-radius: 24px !important;
+    box-shadow: var(--eggs-glass-rim) !important;
+}
+
+/* ตัวอักษรขาว + เงา ให้อ่านออกแม้ทับหิมะ */
+[data-testid="stExpander"] summary p,
+[data-testid="stExpanderDetails"] p,
+[data-testid="stExpanderDetails"] li,
+.glass-card, .glass-card p {
+    color: #FFFFFF !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55), 0 0 1px rgba(0, 0, 0, 0.4);
+}
+
+/* หัว Expander: ไฮไลต์เป็นแคปซูลแบบ "Dashboard" ในรูป */
+[data-testid="stExpander"] summary {
+    margin: 6px;
+    border-radius: 999px;
+}
+[data-testid="stExpander"] summary:hover,
+[data-testid="stExpander"] details[open] > summary {
+    background: rgba(255, 255, 255, 0.22);
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.8),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+        0 4px 12px rgba(0, 0, 0, 0.18);
+}
+[data-testid="stExpanderDetails"] {
+    background: var(--eggs-glass-bg-strong);
+    border-top: none;
+}
+
+/* ปุ่มลิงก์: ก้อนแก้วแคปซูล */
+[data-testid="stLinkButton"] a {
+    background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0.10)) !important;
+    border: none !important;
+    box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.25),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+        0 8px 20px rgba(0, 0, 0, 0.28) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 600px) {
+    :root { --eggs-glass-blur: blur(5px) saturate(160%); }
+}
+/* ===== EGGS Liquid Glass v2 : END ===== */
 </style>
 """,
     unsafe_allow_html=True,
