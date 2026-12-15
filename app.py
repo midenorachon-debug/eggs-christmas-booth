@@ -102,25 +102,42 @@ st.set_page_config(page_title="EGGS Career Check", page_icon="🎄", layout="cen
 st.markdown(
     """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap');
-html, body, [class*="css"], .stMarkdown, button, input, textarea {
-    font-family: 'Prompt', sans-serif !important;
+.hero-banner-desktop {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 auto 18px auto;
+    border-radius: 18px;
 }
-.block-container { padding-top: 1.2rem; max-width: 760px; }
-.stApp {
-    background-color: #12372A;
-    background-image: url("https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/red-bg.jpg");
-    background-size: cover;
-    background-position: center 65%;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
+.hero-banner-mobile {
+    display: none;
+    width: 100%;
+    height: auto;
+    margin: 0 auto 18px auto;
+    border-radius: 18px;
 }
 
 @media (max-width: 600px) {
-    .stApp {
-        background-position: center center;
+    .hero-banner-desktop {
+        display: none;
+    }
+    .hero-banner-mobile {
+        display: block;
     }
 }
+</style>
+
+<div class="reveal">
+  <img class="hero-banner-desktop"
+       src="https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/Banner+HorizontalBorderWeb.png"
+       alt="EGGS Career Check" />
+  <img class="hero-banner-mobile"
+       src="https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/Banner+HorizontalBorderMobile.png"
+       alt="EGGS Career Check" />
+</div>
+""",
+    unsafe_allow_html=True,
+)
 .hero {
     background: #12372A; color: #FBFAF7; border-radius: 18px;
     padding: 26px 22px 22px; margin-bottom: 18px;
