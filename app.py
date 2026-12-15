@@ -1,11 +1,13 @@
 import base64
 import html
+import io
 import json
 import math
 import re
 import threading
 from datetime import datetime, timedelta, timezone
 
+from pypdf import PdfReader
 import streamlit as st
 import streamlit.components.v1 as components
 from google import genai
@@ -389,17 +391,44 @@ SYSTEM_PROMPT = """คุณเป็นซานต้าที่ปรึก�
 """.replace("%%SUBS%%", _SUB_TEXT)
 
 
+def extract_first_page_text(pdf_bytes):
+    """สกัดเฉพาะข้อความจากหน้า 1 ของ PDF เพื่อประหยัด Token"""
+    try:
+        reader = PdfReader(io.BytesIO(pdf_bytes))
+        if len(reader.pages) > 0:
+            return reader.pages[0].extract_text()
+    except Exception:
+        pass
+    return None
+
 def analyze(uploaded, career):
     client = get_client()
     if client is None:
         raise RuntimeError("ยังไม่ได้ตั้งค่า GEMINI_API_KEY ใน Secrets")
-    contents = [
-        types.Part.from_bytes(data=uploaded.getvalue(), mime_type=uploaded.type),
-        f"นี่คือผล EGGS ของคุณ อาชีพที่คุณอยากทำคือ: {career}\nช่วยวิเคราะห์ให้หน่อย",
-    ]
+    
+    is_pdf = uploaded.type == "application/pdf" or uploaded.name.lower().endswith(".pdf")
+    
+    if is_pdf:
+        pdf_text = extract_first_page_text(uploaded.getvalue())
+        if pdf_text and len(pdf_text.strip()) > 50:
+            contents = [
+                f"นี่คือข้อมูลคะแนน EGGS จากหน้าแรกของนักศึกษา:\n\n{pdf_text}\n\n"
+                f"อาชีพที่อยากทำคือ: {career}\nช่วยวิเคราะห์ตามคำแนะนำด้านบนให้หน่อย"
+            ]
+        else:
+            contents = [
+                types.Part.from_bytes(data=uploaded.getvalue(), mime_type=uploaded.type),
+                f"นี่คือผล EGGS ของคุณ อาชีพที่คุณอยากทำคือ: {career}\nช่วยวิเคราะห์ให้หน่อย",
+            ]
+    else:
+        contents = [
+            types.Part.from_bytes(data=uploaded.getvalue(), mime_type=uploaded.type),
+            f"นี่คือผล EGGS ของคุณ อาชีพที่คุณอยากทำคือ: {career}\nช่วยวิเคราะห์ให้หน่อย",
+        ]
+
     config = types.GenerateContentConfig(
         system_instruction=SYSTEM_PROMPT,
-        max_output_tokens=6000,
+        max_output_tokens=1500,
         response_mime_type="application/json",
     )
     last_error = None
