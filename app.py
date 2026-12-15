@@ -67,56 +67,63 @@ if os.path.exists(AUDIO_PATH):
         <script>
         (function() {{
             const STORAGE_KEY = "eggs_bgm_muted";
-            const audio = document.getElementById("eggs-bgm");
-            const btn = document.getElementById("eggs-mute-btn");
-            if (!audio || !btn) return;
 
-            audio.volume = 0.35;
+            const getMuted = () => localStorage.getItem(STORAGE_KEY) === "1";
+            const setMuted = (v) => localStorage.setItem(STORAGE_KEY, v ? "1" : "0");
 
-            const isMutedPref = () => localStorage.getItem(STORAGE_KEY) === "1";
-            const setMutedPref = (muted) => localStorage.setItem(STORAGE_KEY, muted ? "1" : "0");
+            const applyState = () => {{
+                const muted = getMuted();
+                const btn = document.getElementById("eggs-mute-btn");
+                const audios = document.querySelectorAll("audio");
 
-            const syncIcon = () => {{
-                const muted = isMutedPref();
-                btn.textContent = muted ? "🔇" : "🔊";
-            }};
+                audios.forEach((a) => {{
+                    a.volume = 0.35;
+                    a.muted = muted;
+                    if (muted) {{
+                        a.pause();
+                    }} else {{
+                        a.play().catch(() => {{}});
+                    }}
+                }});
 
-            const applyAudioState = () => {{
-                if (isMutedPref()) {{
-                    audio.muted = true;
-                    audio.pause();
-                }} else {{
-                    audio.muted = false;
-                    audio.play().catch(() => {{}});
-                }}
-                syncIcon();
-            }};
-
-            applyAudioState();
-
-            const unlockOnInteract = () => {{
-                if (!isMutedPref()) {{
-                    audio.muted = false;
-                    audio.play().then(syncIcon).catch(syncIcon);
+                if (btn) {{
+                    btn.textContent = muted ? "🔇" : "🔊";
                 }}
             }};
 
-            document.addEventListener("click", unlockOnInteract, {{ passive: true }});
-            document.addEventListener("touchstart", unlockOnInteract, {{ passive: true }});
-            document.addEventListener("keydown", unlockOnInteract, {{ passive: true }});
+            applyState();
+
+            document.addEventListener("click", (e) => {{
+                const btn = e.target.closest("#eggs-mute-btn");
+                if (btn) {{
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setMuted(!getMuted());
+                    applyState();
+                    return;
+                }}
+
+                if (!getMuted()) {{
+                    document.querySelectorAll("audio").forEach((a) => {{
+                        a.muted = false;
+                        a.play().catch(() => {{}});
+                    }});
+                }}
+            }}, true);
+
+            document.addEventListener("touchstart", () => {{
+                if (!getMuted()) {{
+                    document.querySelectorAll("audio").forEach((a) => {{
+                        a.muted = false;
+                        a.play().catch(() => {{}});
+                    }});
+                }}
+            }}, {{ passive: true }});
 
             document.addEventListener("visibilitychange", () => {{
                 if (!document.hidden) {{
-                    applyAudioState();
+                    applyState();
                 }}
-            }});
-
-            btn.addEventListener("click", (e) => {{
-                e.preventDefault();
-                e.stopPropagation();
-                const nextMuted = !isMutedPref();
-                setMutedPref(nextMuted);
-                applyAudioState();
             }});
         }})();
         </script>
