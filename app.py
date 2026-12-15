@@ -231,126 +231,78 @@ html, body, [class*="css"], .stMarkdown, button, input, textarea {
 """,
     unsafe_allow_html=True,
 )
-# ---------- Liquid Glass UI ----------
-st.markdown(
-    """
-<style>
+/* ===== EGGS Liquid Glass v2 (Apple style) : START ===== */
 :root {
-    --glass-bg: rgba(18, 55, 42, 0.78);
-    --glass-bg-strong: rgba(12, 38, 28, 0.86);
-    --glass-border: rgba(255, 255, 255, 0.18);
-    --glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    --glass-blur: blur(16px) saturate(150%);
+    --eggs-glass-bg: linear-gradient(135deg,
+        rgba(255, 255, 255, 0.20) 0%,
+        rgba(255, 255, 255, 0.07) 45%,
+        rgba(60, 10, 10, 0.22) 100%);          /* ใสเกือบหมด มีแดงเข้มจางๆ ช่วยตัดกับหิมะ */
+    --eggs-glass-bg-strong: rgba(40, 8, 8, 0.28);
+    --eggs-glass-blur: blur(6px) saturate(180%) brightness(1.05);
+    --eggs-glass-rim:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.75),   /* แสงขอบบน */
+        inset 0 -1px 1px rgba(255, 255, 255, 0.25),    /* แสงขอบล่าง */
+        inset 0 0 0 1px rgba(255, 255, 255, 0.28),     /* ขอบแก้ว */
+        inset 0 0 24px rgba(255, 255, 255, 0.12),      /* แสงฟุ้งด้านใน */
+        0 12px 32px rgba(0, 0, 0, 0.30);               /* เงาด้านนอก */
 }
 
-/* 1) กล่อง "ทำยังไงดี? (กดดูวิธี)" */
-[data-testid="stExpander"] {
-    background: var(--glass-bg);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    border-radius: 16px;
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-shadow);
-    overflow: hidden;
+/* กล่อง Expander / การ์ด / Alert */
+[data-testid="stExpander"],
+.glass-card,
+[data-testid="stAlert"],
+[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) {
+    background: var(--eggs-glass-bg) !important;
+    backdrop-filter: var(--eggs-glass-blur);
+    -webkit-backdrop-filter: var(--eggs-glass-blur);
+    border: none !important;
+    border-radius: 24px !important;
+    box-shadow: var(--eggs-glass-rim) !important;
 }
-[data-testid="stExpander"] details { border: 0 !important; background: transparent !important; }
-[data-testid="stExpander"] summary {
-    color: #FFF8E7 !important; font-weight: 600; padding: .85rem 1rem;
-    transition: background .2s ease;
-}
-[data-testid="stExpander"] summary:hover { background: rgba(255, 255, 255, 0.06); }
-[data-testid="stExpander"] summary svg { fill: #E5C158 !important; color: #E5C158 !important; }
-[data-testid="stExpanderDetails"] { border-top: 1px solid rgba(255, 255, 255, 0.1); }
+
+/* ตัวอักษรขาว + เงา ให้อ่านออกแม้ทับหิมะ */
+[data-testid="stExpander"] summary p,
 [data-testid="stExpanderDetails"] p,
-[data-testid="stExpanderDetails"] li { color: #F3F6F4 !important; line-height: 1.7; }
-[data-testid="stExpanderDetails"] strong { color: #F6DB85 !important; }
+[data-testid="stExpanderDetails"] li,
+.glass-card, .glass-card p {
+    color: #FFFFFF !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55), 0 0 1px rgba(0, 0, 0, 0.4);
+}
 
-/* 2) ปุ่มลิงก์ "เปิดเว็บ EGGS" */
+/* หัว Expander: ไฮไลต์เป็นแคปซูลแบบ "Dashboard" ในรูป */
+[data-testid="stExpander"] summary {
+    margin: 6px;
+    border-radius: 999px;
+}
+[data-testid="stExpander"] summary:hover,
+[data-testid="stExpander"] details[open] > summary {
+    background: rgba(255, 255, 255, 0.22);
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.8),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+        0 4px 12px rgba(0, 0, 0, 0.18);
+}
+[data-testid="stExpanderDetails"] {
+    background: var(--eggs-glass-bg-strong);
+    border-top: none;
+}
+
+/* ปุ่มลิงก์: ก้อนแก้วแคปซูล */
 [data-testid="stLinkButton"] a {
-    background: var(--glass-bg) !important;
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    border: 1px solid rgba(229, 193, 88, 0.55) !important;
-    border-radius: 14px !important;
-    box-shadow: var(--glass-shadow);
-    color: #FFF8E7 !important; font-weight: 600;
-    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
-}
-[data-testid="stLinkButton"] a p { color: #FFF8E7 !important; font-weight: 600; }
-[data-testid="stLinkButton"] a:hover {
-    transform: translateY(-2px);
-    border-color: #F6DB85 !important;
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.32), 0 0 18px rgba(229, 193, 88, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0.10)) !important;
+    border: none !important;
+    box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.25),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+        0 8px 20px rgba(0, 0, 0, 0.28) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
-/* 3) การ์ดหัวเว็บ (hero) */
-.hero {
-    background: var(--glass-bg-strong) !important;
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border);
-    border-bottom: 4px solid #E0B45A;
-    box-shadow: var(--glass-shadow);
+@media (max-width: 600px) {
+    :root { --eggs-glass-blur: blur(5px) saturate(160%); }
 }
-
-/* 4) หัวข้อขั้นที่ 1-4 ให้อ่านออกบนพื้นแดง */
-.step-title {
-    display: inline-flex; align-items: center;
-    color: #FFF8E7; padding: 6px 14px 6px 6px; border-radius: 999px;
-    background: var(--glass-bg);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-}
-
-/* 5) ช่องอัปโหลดไฟล์ และช่องพิมพ์อาชีพ */
-[data-testid="stFileUploaderDropzone"] {
-    background: var(--glass-bg) !important;
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    border: 1.5px dashed rgba(229, 193, 88, 0.6) !important;
-    border-radius: 16px !important;
-    box-shadow: var(--glass-shadow);
-}
-[data-testid="stFileUploaderDropzone"] span,
-[data-testid="stFileUploaderDropzone"] small { color: #F3F6F4 !important; }
-[data-testid="stFileUploaderFile"] { color: #FFF8E7 !important; }
-[data-testid="stTextInput"] [data-baseweb="input"] {
-    background: var(--glass-bg) !important;
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border) !important;
-    border-radius: 14px !important;
-    box-shadow: var(--glass-shadow);
-}
-[data-testid="stTextInput"] input { background: transparent !important; color: #FFF8E7 !important; }
-[data-testid="stTextInput"] input::placeholder { color: rgba(255, 248, 231, 0.6) !important; }
-[data-testid="stTextInput"] [data-baseweb="input"]:focus-within { border-color: #E5C158 !important; }
-
-/* 6) กล่องแจ้งเตือน, คำบรรยายเล็ก และข้อความความเป็นส่วนตัว */
-[data-testid="stAlert"] {
-    background: var(--glass-bg-strong) !important;
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border);
-    border-radius: 14px;
-}
-[data-testid="stAlert"] p { color: #FFF8E7 !important; }
-[data-testid="stCaptionContainer"] p { color: #FFF1D6 !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
-.privacy {
-    color: #E8EEE9 !important; padding: 12px 14px; border-radius: 14px;
-    background: var(--glass-bg);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-shadow);
-}
-
-/* เบราว์เซอร์ที่ไม่รองรับ blur ให้กระจกทึบขึ้น จะได้ยังอ่านออก */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    :root { --glass-bg: rgba(18, 55, 42, 0.92); --glass-bg-strong: rgba(12, 38, 28, 0.95); }
-}
+/* ===== EGGS Liquid Glass v2 : END ===== */
 </style>
 """,
     unsafe_allow_html=True,
