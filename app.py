@@ -409,6 +409,50 @@ h1, h2, h3, label, [data-testid="stWidgetLabel"] p {
 @media (max-width: 600px) {
     :root { --eggs-glass-blur: blur(5px) saturate(160%); }
 }
+/* ===== EGGS Glass Patch : START ===== */
+/* 3) Tabs: เบลอบน iPhone + ซ่อนเส้นแดงของ Streamlit */
+[data-testid="stTabs"] [role="tablist"] {
+    -webkit-backdrop-filter: var(--eggs-glass-blur);
+}
+[data-testid="stTabs"] [data-baseweb="tab-highlight"],
+[data-testid="stTabs"] [data-baseweb="tab-border"] {
+    display: none !important;
+}
+
+/* 4) ช่องกรอก: วงแหวนสีทองตอนพิมพ์ + placeholder อ่านออก */
+[data-testid="stTextInput"] div[data-baseweb="input"]:focus-within,
+[data-testid="stTextArea"] div[data-baseweb="textarea"]:focus-within,
+[data-testid="stSelectbox"] div[data-baseweb="select"] > div:focus-within {
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.55),
+        0 0 0 2px rgba(244, 210, 122, 0.85),
+        0 4px 14px rgba(0, 0, 0, 0.20) !important;
+}
+[data-testid="stTextInput"] input::placeholder,
+[data-testid="stTextArea"] textarea::placeholder {
+    color: rgba(255, 255, 255, 0.6) !important;
+}
+[data-testid="stSelectbox"] div[data-baseweb="select"] * {
+    color: #FFFFFF !important;
+}
+
+/* 5) ปุ่มที่ถูกปิดใช้งาน */
+[data-testid="stButton"] button:disabled,
+[data-testid="stDownloadButton"] button:disabled,
+[data-testid="stFormSubmitButton"] button:disabled {
+    opacity: 0.45 !important;
+    transform: none !important;
+    cursor: not-allowed !important;
+}
+
+/* 6) ข้อความในกล่องอัปโหลด + ชื่อไฟล์ */
+[data-testid="stFileUploader"] section span,
+[data-testid="stFileUploader"] section small,
+[data-testid="stFileUploaderFile"],
+[data-testid="stFileUploaderFile"] * {
+    color: #FFFFFF !important;
+}
+/* ===== EGGS Glass Patch : END ===== */
 /* ===== EGGS Liquid Glass v2 : END ===== */
 </style>
 """,
