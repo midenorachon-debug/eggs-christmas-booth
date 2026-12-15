@@ -11,9 +11,7 @@ import streamlit.components.v1 as components
 from google import genai
 from google.genai import errors, types
 
-import base64
 import os
-import streamlit as st
 
 AUDIO_PATH = (
     "asestsassets/Deck the Halls – Jingle Punks (No Copyright Music).mp3"
@@ -30,7 +28,7 @@ if os.path.exists(AUDIO_PATH):
   b64_audio = get_audio_base64(AUDIO_PATH)
   st.markdown(
       f"""
-        <audio id="eggs-bgm" autoplay loop playsinline preload="auto">
+        <audio id="eggs-bgm" loop playsinline preload="auto">
             <source src="data:audio/mpeg;base64,{b64_audio}" type="audio/mpeg">
         </audio>
 
@@ -41,7 +39,7 @@ if os.path.exists(AUDIO_PATH):
                 position: fixed;
                 bottom: 74px;
                 right: 20px;
-                z-index: 999999;
+                z-index: 2147483647;
                 width: 46px;
                 height: 46px;
                 border-radius: 999px;
@@ -59,7 +57,7 @@ if os.path.exists(AUDIO_PATH):
                     inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
                     inset 0 0 0 1px rgba(255, 255, 255, 0.35),
                     0 8px 20px rgba(0, 0, 0, 0.30);
-                transition: transform 0.2s ease, opacity 0.2s ease;
+                transition: transform 0.2s ease;
             }}
             #eggs-mute-btn:hover {{
                 transform: scale(1.06);
@@ -67,47 +65,60 @@ if os.path.exists(AUDIO_PATH):
         </style>
 
         <script>
-            (function() {{
-                const audio = document.getElementById("eggs-bgm");
-                const btn = document.getElementById("eggs-mute-btn");
-                if (!audio || !btn) return;
+        (function() {{
+            const STORAGE_KEY = "eggs_bgm_muted";
+            const audio = document.getElementById("eggs-bgm");
+            const btn = document.getElementById("eggs-mute-btn");
+            if (!audio || !btn) return;
 
-                audio.volume = 0.35;
-                let userPaused = false;
+            audio.volume = 0.35;
 
-                const updateIcon = () => {{
-                    btn.textContent = (audio.paused || audio.muted) ? "🔇" : "🔊";
-                }};
+            const isMutedPref = () => localStorage.getItem(STORAGE_KEY) === "1";
+            const setMutedPref = (muted) => localStorage.setItem(STORAGE_KEY, muted ? "1" : "0");
 
-                const tryPlay = () => {{
-                    if (userPaused) return;
-                    audio.play().then(updateIcon).catch(updateIcon);
-                }};
+            const syncIcon = () => {{
+                const muted = isMutedPref();
+                btn.textContent = muted ? "🔇" : "🔊";
+            }};
 
-                tryPlay();
+            const applyAudioState = () => {{
+                if (isMutedPref()) {{
+                    audio.muted = true;
+                    audio.pause();
+                }} else {{
+                    audio.muted = false;
+                    audio.play().catch(() => {{}});
+                }}
+                syncIcon();
+            }};
 
-                const unlock = () => {{
-                    if (!userPaused) tryPlay();
-                    document.removeEventListener("click", unlock);
-                    document.removeEventListener("touchstart", unlock);
-                    document.removeEventListener("keydown", unlock);
-                }};
-                document.addEventListener("click", unlock, {{ passive: true }});
-                document.addEventListener("touchstart", unlock, {{ passive: true }});
-                document.addEventListener("keydown", unlock, {{ passive: true }});
+            applyAudioState();
 
-                btn.addEventListener("click", (e) => {{
-                    e.stopPropagation();
-                    if (audio.paused) {{
-                        userPaused = false;
-                        audio.play().then(updateIcon);
-                    }} else {{
-                        userPaused = true;
-                        audio.pause();
-                        updateIcon();
-                    }}
-                }});
-            }})();
+            const unlockOnInteract = () => {{
+                if (!isMutedPref()) {{
+                    audio.muted = false;
+                    audio.play().then(syncIcon).catch(syncIcon);
+                }}
+            }};
+
+            document.addEventListener("click", unlockOnInteract, {{ passive: true }});
+            document.addEventListener("touchstart", unlockOnInteract, {{ passive: true }});
+            document.addEventListener("keydown", unlockOnInteract, {{ passive: true }});
+
+            document.addEventListener("visibilitychange", () => {{
+                if (!document.hidden) {{
+                    applyAudioState();
+                }}
+            }});
+
+            btn.addEventListener("click", (e) => {{
+                e.preventDefault();
+                e.stopPropagation();
+                const nextMuted = !isMutedPref();
+                setMutedPref(nextMuted);
+                applyAudioState();
+            }});
+        }})();
         </script>
         """,
       unsafe_allow_html=True,
