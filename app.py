@@ -679,8 +679,8 @@ st.markdown("""<style>
 @media (max-width: 640px) {
   .banner-wrap {
     width: 106%;
-    margin-left: 5%;
-    margin-top: -70px;
+    margin-left: 1%;
+    margin-top: -90px;
     margin-bottom: 14px;
   }
 }
