@@ -660,20 +660,29 @@ st.markdown(
 # ---------- แบนเนอร์เปิด ----------
 st.markdown("""<style>
 .banner-wrap {
-  width: min(960px, 96vw);
-  margin: -10px auto 18px auto;
+  width: 100%;
+  margin: -18px auto 18px auto;
   display: flex;
   justify-content: center;
-  position: relative;
-  left: 50%;
-  transform: translateX(-50%);
+  align-items: center;
 }
-.banner-wrap picture,
+.banner-wrap picture {
+  display: block;
+  width: 100%;
+}
 .banner-wrap img {
   display: block;
   width: 100%;
   height: auto;
   margin: 0 auto;
+}
+@media (max-width: 640px) {
+  .banner-wrap {
+    width: 106%;
+    margin-left: -2%;
+    margin-top: -22px;
+    margin-bottom: 14px;
+  }
 }
 </style>
 <div class="banner-wrap">
