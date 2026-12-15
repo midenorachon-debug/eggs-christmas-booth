@@ -441,37 +441,41 @@ def analyze(uploaded, career):
 
 
 def parse_result(text):
-    """แปลงคำตอบ JSON ของ AI ให้ทนทานที่สุด"""
+    """แปลง JSON ของ AI พร้อมระบบซ่อมแซมกรณี JSON ขาดตอนหรือไม่สมบูรณ์"""
     if not text:
         return {"analysis": "ไม่มีข้อมูลตอบกลับจากระบบ"}
     
     cleaned = text.strip()
     
-    # ลบแท็ก Markdown ถ้ามีหลุดมา
+    # ลบแท็ก code markdown ออก
     if "```" in cleaned:
-        cleaned = re.sub(r"```json\s*", "", cleaned)
-        cleaned = re.sub(r"```\s*", "", cleaned)
-        cleaned = cleaned.strip()
+        cleaned = re.sub(r"```(?:json)?", "", cleaned).strip()
 
     start = cleaned.find("{")
-    end = cleaned.rfind("}")
-    if start != -1 and end != -1 and end > start:
-        cleaned = cleaned[start:end + 1]
-
+    if start != -1:
+        cleaned = cleaned[start:]
+    
+    # 1. ลองแปลงรอบแรกแบบปกติ
     try:
-        # ใส่ strict=False สำคัญมาก! เพื่อไม่ให้พังเวลาเจอภาษาไทยขึ้นบรรทัดใหม่
-        data = json.loads(cleaned, strict=False)
-        if isinstance(data, dict):
-            return data
-    except Exception as e:
-        # กรณีฉุกเฉิน: พยายามแก้ Escape character ที่ผิดพลาด
-        try:
-            data = json.loads(cleaned.replace('\n', '\\n'), strict=False)
-            if isinstance(data, dict):
-                return data
-        except Exception:
-            pass
+        return json.loads(cleaned, strict=False)
+    except Exception:
+        pass
 
+    # 2. กรณี JSON โดนตัดท้าย (พยายามเติมปีกกาปิดโครงสร้าง)
+    for patch in ["}", '"}', '"]}', '"}]}', '"]}}', '"}]}}}']:
+        try:
+            return json.loads(cleaned + patch, strict=False)
+        except Exception:
+            continue
+
+    # 3. กรณีมี Escape String หรือเครื่องหมายคำพูดซ้อน
+    try:
+        fixed = re.sub(r'[\r\n\t]', ' ', cleaned)
+        return json.loads(fixed, strict=False)
+    except Exception:
+        pass
+
+    # ถ้าซ่อมไม่ผ่านจริง ๆ จึงส่งข้อความเดิมกลับไป
     return {"analysis": text}
 
 
