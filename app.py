@@ -1,8 +1,6 @@
 import base64
 import html
 import json
-from urllib.parse import quote
-
 import math
 import re
 import threading
@@ -28,81 +26,92 @@ def get_audio_base64(path: str) -> str:
     return base64.b64encode(f.read()).decode("utf-8")
 
 
-# ===== EGGS BGM : START =====
-BGM_URL = (
-    "https://cdn.jsdelivr.net/gh/midenorachon-debug/eggs-christmas-booth@main/assets/"
-    + quote("Deck the Halls - Jingle Punks (No Copyright Music).mp3")
-)
+if os.path.exists(AUDIO_PATH):
+  b64_audio = get_audio_base64(AUDIO_PATH)
+  st.markdown(
+      f"""
+        <audio id="eggs-bgm" autoplay loop playsinline preload="auto">
+            <source src="data:audio/mpeg;base64,{b64_audio}" type="audio/mpeg">
+        </audio>
 
-BGM_HTML = f"""
-<style>
-#eggs-sound-btn {{
-    position: fixed;
-    bottom: 74px;
-    right: 20px;
-    z-index: 999999;
-    width: 46px;
-    height: 46px;
-    border-radius: 999px;
-    border: none;
-    cursor: pointer;
-    font-size: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(180deg, rgba(255,255,255,0.30), rgba(255,255,255,0.10));
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    color: #FFFFFF;
-    box-shadow:
-        inset 0 1.5px 1px rgba(255,255,255,0.85),
-        inset 0 0 0 1px rgba(255,255,255,0.35),
-        0 8px 20px rgba(0,0,0,0.30);
-    transition: transform 0.2s ease, opacity 0.2s ease;
-    -webkit-tap-highlight-color: transparent;
-}}
+        <button id="eggs-mute-btn" type="button" aria-label="Toggle Music">🔊</button>
 
-#eggs-sound-btn:hover {{
-    transform: scale(1.06);
-}}
-</style>
+        <style>
+            #eggs-mute-btn {{
+                position: fixed;
+                bottom: 74px;
+                right: 20px;
+                z-index: 999999;
+                width: 46px;
+                height: 46px;
+                border-radius: 999px;
+                border: none;
+                cursor: pointer;
+                font-size: 20px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: linear-gradient(180deg, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.12));
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                color: #FFFFFF;
+                box-shadow:
+                    inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+                    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+                    0 8px 20px rgba(0, 0, 0, 0.30);
+                transition: transform 0.2s ease, opacity 0.2s ease;
+            }}
+            #eggs-mute-btn:hover {{
+                transform: scale(1.06);
+            }}
+        </style>
 
-<audio id="eggs-sound-audio" src="{BGM_URL}" loop preload="auto" playsinline></audio>
-<button id="eggs-sound-btn" type="button" aria-label="เปิด/ปิดเพลง">🔇</button>
+        <script>
+            (function() {{
+                const audio = document.getElementById("eggs-bgm");
+                const btn = document.getElementById("eggs-mute-btn");
+                if (!audio || !btn) return;
 
-<script>
-(function() {{
-  var audio = document.getElementById("eggs-sound-audio");
-  var btn = document.getElementById("eggs-sound-btn");
-  if (!audio || !btn) return;
+                audio.volume = 0.35;
+                let userPaused = false;
 
-  audio.volume = 0.35;
+                const updateIcon = () => {{
+                    btn.textContent = (audio.paused || audio.muted) ? "🔇" : "🔊";
+                }};
 
-  function syncIcon() {{
-    btn.textContent = audio.paused ? "🔇" : "🔊";
-  }}
+                const tryPlay = () => {{
+                    if (userPaused) return;
+                    audio.play().then(updateIcon).catch(updateIcon);
+                }};
 
-  btn.onclick = function(e) {{
-    e.preventDefault();
-    e.stopPropagation();
-    if (audio.paused) {{
-      audio.muted = false;
-      audio.play().then(syncIcon).catch(syncIcon);
-    }} else {{
-      audio.pause();
-      syncIcon();
-    }}
-  }};
+                tryPlay();
 
-  audio.addEventListener("play", syncIcon);
-  audio.addEventListener("pause", syncIcon);
-  syncIcon();
-}})();
-</script>
-"""
+                const unlock = () => {{
+                    if (!userPaused) tryPlay();
+                    document.removeEventListener("click", unlock);
+                    document.removeEventListener("touchstart", unlock);
+                    document.removeEventListener("keydown", unlock);
+                }};
+                document.addEventListener("click", unlock, {{ passive: true }});
+                document.addEventListener("touchstart", unlock, {{ passive: true }});
+                document.addEventListener("keydown", unlock, {{ passive: true }});
 
-st.markdown(BGM_HTML, unsafe_allow_html=True)
-# ===== EGGS BGM : END =====
+                btn.addEventListener("click", (e) => {{
+                    e.stopPropagation();
+                    if (audio.paused) {{
+                        userPaused = false;
+                        audio.play().then(updateIcon);
+                    }} else {{
+                        userPaused = true;
+                        audio.pause();
+                        updateIcon();
+                    }}
+                }});
+            }})();
+        </script>
+        """,
+      unsafe_allow_html=True,
+  )
       
 # ---------- ตั้งค่า ----------
 EGGS_URL = "https://kkussa.kku.ac.th/profile/"
