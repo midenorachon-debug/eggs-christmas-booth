@@ -661,15 +661,12 @@ st.markdown(
 st.markdown("""<style>
 .banner-wrap { margin-bottom: 18px; border-radius: 18px; overflow: hidden; }
 .banner-wrap img { display: block; width: 100%; height: auto; }
-.banner-mobile { display: none; }
-@media (max-width: 600px) {
-  .banner-web { display: none !important; }
-  .banner-mobile { display: block !important; }
-}
 </style>
 <div class="banner-wrap">
-  <img src="https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/Banner%2BHorizontalBorderWeb.png" alt="EGGS Career Check" class="banner-web" />
-  <img src="https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/Banner%2BHorizontalBorderMobile.png" alt="EGGS Career Check" class="banner-mobile" />
+  <picture>
+    <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/Banner%2BHorizontalBorderMobile.png">
+    <img src="https://raw.githubusercontent.com/midenorachon-debug/eggs-christmas-booth/main/asestsassets/Banner%2BHorizontalBorderWeb.png" alt="EGGS Career Check">
+  </picture>
 </div>""", unsafe_allow_html=True)
 # ---------- แบนเนอร์ปิด ----------
 # ---------- ข้อมูล EGGS (4 ด้าน + 22 สมรรถนะย่อย) ----------
