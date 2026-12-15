@@ -34,8 +34,9 @@ BGM_URL = (
     + quote("Deck the Halls - Jingle Punks (No Copyright Music).mp3")
 )
 
-BGM_CSS = """
-#eggs-sound-btn {
+BGM_HTML = f"""
+<style>
+#eggs-sound-btn {{
     position: fixed;
     bottom: 74px;
     right: 20px;
@@ -59,78 +60,10 @@ BGM_CSS = """
         0 8px 20px rgba(0,0,0,0.30);
     transition: transform 0.2s ease, opacity 0.2s ease;
     -webkit-tap-highlight-color: transparent;
-}
+}}
 
-#eggs-sound-btn:hover {
-    transform: scale(1.06);
-}
-"""
-
-BGM_JS = r"""
-(function () {
-  var doc = window.parent ? window.parent.document : document;
-
-  var oldAudio = doc.getElementById("eggs-bgm");
-  if (oldAudio) oldAudio.remove();
-  var oldBtn = doc.getElementById("eggs-mute-btn");
-  if (oldBtn) oldBtn.remove();
-
-  var style = doc.getElementById("eggs-sound-style");
-  if (!style) {
-    style = doc.createElement("style");
-    style.id = "eggs-sound-style";
-    style.textContent = __CSS__;
-    doc.head.appendChild(style);
-  }
-
-  var audio = doc.getElementById("eggs-sound-audio");
-  if (!audio) {
-    audio = doc.createElement("audio");
-    audio.id = "eggs-sound-audio";
-    audio.src = __URL__;
-    audio.loop = true;
-    audio.preload = "auto";
-    audio.setAttribute("playsinline", "");
-    audio.volume = 0.35;
-    doc.body.appendChild(audio);
-  }
-
-  var btn = doc.getElementById("eggs-sound-btn");
-  if (!btn) {
-    btn = doc.createElement("button");
-    btn.id = "eggs-sound-btn";
-    btn.type = "button";
-    btn.setAttribute("aria-label", "เปิด/ปิดเพลง");
-    doc.body.appendChild(btn);
-  }
-
-  function refreshBtn() {
-    btn.textContent = audio.paused ? "🔇" : "🔊";
-  }
-
-  btn.onclick = function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    if (audio.paused) {
-      audio.muted = false;
-      audio.play().then(refreshBtn).catch(refreshBtn);
-    } else {
-      audio.pause();
-      refreshBtn();
-    }
-  };
-
-  audio.addEventListener("play", refreshBtn);
-  audio.addEventListener("pause", refreshBtn);
-  refreshBtn();
-})();
-""".replace("__CSS__", json.dumps(BGM_CSS)).replace("__URL__", json.dumps(BGM_URL))
-
-components.html(
-    "<script>" + BGM_JS + "</script>",
-    height=0,
-)
-# ===== EGGS BGM : END =====
+#eggs-sound-btn:hover {{
+    transform: scale(
       
 # ---------- ตั้งค่า ----------
 EGGS_URL = "https://kkussa.kku.ac.th/profile/"
