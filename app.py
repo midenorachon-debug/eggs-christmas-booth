@@ -11,6 +11,15 @@ import streamlit.components.v1 as components
 from google import genai
 from google.genai import errors, types
 
+import os
+import streamlit as st
+
+AUDIO_PATH = "asestsassets/Deck the Halls – Jingle Punks (No Copyright Music).mp3"
+
+if os.path.exists(AUDIO_PATH):
+  with st.expander("🎵 เพลงคลอธีมคริสต์มาส", expanded=False):
+    st.audio(AUDIO_PATH, format="audio/mp3", loop=True)
+      
 # ---------- ตั้งค่า ----------
 EGGS_URL = "https://kkussa.kku.ac.th/profile/"
 DEFAULT_MODELS = ["gemini-3.6-flash", "gemini-2.5-flash"]
