@@ -111,7 +111,24 @@ BGM_JS = r"""
     if (audio.paused) {
       audio.muted = false;
       audio.play().then(renderIcon).catch(renderIcon);
-    } else
+    } else {
+      audio.pause();
+      renderIcon();
+    }
+  }
+
+  btn.onclick = togglePlay;
+  audio.onplay = renderIcon;
+  audio.onpause = renderIcon;
+  renderIcon();
+})();
+""".replace("__CSS__", json.dumps(BGM_CSS)).replace("__URL__", json.dumps(BGM_URL))
+
+components.html(
+    "<script>" + BGM_JS + "</script>",
+    height=0,
+)
+# ===== EGGS BGM : END =====
       
 # ---------- ตั้งค่า ----------
 EGGS_URL = "https://kkussa.kku.ac.th/profile/"
