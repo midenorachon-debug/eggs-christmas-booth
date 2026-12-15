@@ -227,6 +227,117 @@ html, body, [class*="css"], .stMarkdown, button, input, textarea {
     .reveal { animation: none; }
     .st-key-demo_btn button, .st-key-demo_btn button::before { animation: none; }
 }
+/* ===== ส่วนเสริม Liquid Glass สำหรับองค์ประกอบอื่นๆ ในหน้า ===== */
+
+/* 1. ปุ่มกดทั่วไป (stButton, stDownloadButton, stFormSubmitButton) */
+[data-testid="stButton"] button,
+[data-testid="stDownloadButton"] button,
+[data-testid="stFormSubmitButton"] button {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.10)) !important;
+    backdrop-filter: var(--eggs-glass-blur) !important;
+    -webkit-backdrop-filter: var(--eggs-glass-blur) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 999px !important;
+    box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.25),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+        0 8px 20px rgba(0, 0, 0, 0.28) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45) !important;
+    transition: all 0.2s ease !important;
+}
+
+[data-testid="stButton"] button:hover,
+[data-testid="stDownloadButton"] button:hover,
+[data-testid="stFormSubmitButton"] button:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.16)) !important;
+    transform: translateY(-1px);
+}
+
+/* 2. ช่องกรอกข้อความ & ตัวเลือก Dropdown (TextInput, TextArea, Selectbox) */
+[data-testid="stTextInput"] div[data-baseweb="input"],
+[data-testid="stTextArea"] div[data-baseweb="textarea"],
+[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+[data-testid="stMultiSelect"] div[data-baseweb="select"] > div {
+    background: rgba(40, 8, 8, 0.32) !important;
+    backdrop-filter: var(--eggs-glass-blur) !important;
+    -webkit-backdrop-filter: var(--eggs-glass-blur) !important;
+    border: none !important;
+    border-radius: 16px !important;
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.55),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.25),
+        0 4px 14px rgba(0, 0, 0, 0.20) !important;
+    color: #FFFFFF !important;
+}
+
+[data-testid="stTextInput"] input,
+[data-testid="stTextArea"] textarea {
+    color: #FFFFFF !important;
+}
+
+/* 3. กล่องอัปโหลดไฟล์ PDF (File Uploader) */
+[data-testid="stFileUploader"] section {
+    background: var(--eggs-glass-bg) !important;
+    backdrop-filter: var(--eggs-glass-blur) !important;
+    -webkit-backdrop-filter: var(--eggs-glass-blur) !important;
+    border: 1px dashed rgba(255, 255, 255, 0.45) !important;
+    border-radius: 22px !important;
+    box-shadow: var(--eggs-glass-rim) !important;
+    color: #FFFFFF !important;
+}
+
+[data-testid="stFileUploader"] section button {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(255, 255, 255, 0.4) !important;
+    border-radius: 999px !important;
+}
+
+/* 4. กล่องแสดงตัวเลข Metric / คะแนนสรุป */
+[data-testid="stMetric"] {
+    background: var(--eggs-glass-bg) !important;
+    backdrop-filter: var(--eggs-glass-blur) !important;
+    -webkit-backdrop-filter: var(--eggs-glass-blur) !important;
+    padding: 16px 20px !important;
+    border-radius: 20px !important;
+    box-shadow: var(--eggs-glass-rim) !important;
+}
+
+[data-testid="stMetricLabel"],
+[data-testid="stMetricValue"] {
+    color: #FFFFFF !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* 5. แถบ Tabs (ถ้ามีแบ่งแท็บในหน้าเว็บ) */
+[data-testid="stTabs"] [role="tablist"] {
+    background: rgba(40, 8, 8, 0.25);
+    backdrop-filter: var(--eggs-glass-blur);
+    padding: 6px;
+    border-radius: 999px;
+    gap: 6px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+[data-testid="stTabs"] button[role="tab"] {
+    color: rgba(255, 255, 255, 0.8) !important;
+    border-radius: 999px !important;
+    padding: 6px 16px !important;
+}
+
+[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
+    background: rgba(255, 255, 255, 0.25) !important;
+    color: #FFFFFF !important;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8), 0 4px 10px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* 6. หัวข้อและป้าย Label ทั่วไปให้อ่านชัดบนพื้นหิมะ */
+h1, h2, h3, label, [data-testid="stWidgetLabel"] p {
+    color: #FFFFFF !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6) !important;
+}
 /* ===== EGGS Liquid Glass v2 (Apple style) : START ===== */
 :root {
     --eggs-glass-bg: linear-gradient(135deg,
