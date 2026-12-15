@@ -445,34 +445,37 @@ def analyze(uploaded, career):
 
 
 def parse_result(text):
-    """แปลงคำตอบ JSON ของ AI ให้ทนทาน ไม่หลุดเป็น raw text"""
+    """แปลงคำตอบ JSON ของ AI ให้ทนทานที่สุด"""
     if not text:
         return {"analysis": "ไม่มีข้อมูลตอบกลับจากระบบ"}
     
     cleaned = text.strip()
     
-    # ลบแท็ก ```json หรือ ``` ที่ AI อาจจะเผลอใส่มา
-    if cleaned.startswith("```"):
-        cleaned = re.sub(r"^```[a-zA-Z]*\n?", "", cleaned)
-        cleaned = re.sub(r"\n?```$", "", cleaned)
+    # ลบแท็ก Markdown ถ้ามีหลุดมา
+    if "```" in cleaned:
+        cleaned = re.sub(r"```json\s*", "", cleaned)
+        cleaned = re.sub(r"```\s*", "", cleaned)
         cleaned = cleaned.strip()
 
-    # ตัดเอาเฉพาะเนื้อหาตั้งแต่ { ตัวแรก ถึง } ตัวสุดท้าย
     start = cleaned.find("{")
     end = cleaned.rfind("}")
     if start != -1 and end != -1 and end > start:
         cleaned = cleaned[start:end + 1]
 
     try:
-        data = json.loads(cleaned)
+        # ใส่ strict=False สำคัญมาก! เพื่อไม่ให้พังเวลาเจอภาษาไทยขึ้นบรรทัดใหม่
+        data = json.loads(cleaned, strict=False)
         if isinstance(data, dict):
-            # ตรวจสอบว่ามีข้อมูลหลักสำหรับการวาดไพ่และเรดาร์
-            if "class_name" in data or "fit_summary" in data:
+            return data
+    except Exception as e:
+        # กรณีฉุกเฉิน: พยายามแก้ Escape character ที่ผิดพลาด
+        try:
+            data = json.loads(cleaned.replace('\n', '\\n'), strict=False)
+            if isinstance(data, dict):
                 return data
-    except Exception:
-        pass
+        except Exception:
+            pass
 
-    # กรณีฉุกเฉินถ้าแปลง JSON ไม่ผ่านจริง ๆ
     return {"analysis": text}
 
 
@@ -1779,9 +1782,6 @@ if go:
                 with st.spinner("ซานต้ากำลังอ่านผลของคุณ รอแป๊บนะ 🎅"):
                     raw = analyze(uploaded, career.strip())
                     data = parse_result(raw)
-                    if not data.get("fit_summary"):
-                        raw = analyze(uploaded, career.strip())
-                        data = parse_result(raw)
                 data["career"] = career.strip()
                 st.session_state["result"] = data
                 st.session_state["demo"] = False
