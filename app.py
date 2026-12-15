@@ -1,6 +1,8 @@
 import base64
 import html
 import json
+from urllib.parse import quote
+
 import math
 import re
 import threading
@@ -26,92 +28,125 @@ def get_audio_base64(path: str) -> str:
     return base64.b64encode(f.read()).decode("utf-8")
 
 
-if os.path.exists(AUDIO_PATH):
-  b64_audio = get_audio_base64(AUDIO_PATH)
-  st.markdown(
-      f"""
-        <audio id="eggs-bgm" autoplay loop playsinline preload="auto">
-            <source src="data:audio/mpeg;base64,{b64_audio}" type="audio/mpeg">
-        </audio>
+# ===== EGGS BGM : START =====
+BGM_URL = (
+    "https://cdn.jsdelivr.net/gh/midenorachon-debug/eggs-christmas-booth@main/asestsassets/"
+    + quote("Deck the Halls - Jingle Punks (No Copyright Music).mp3")
+)
 
-        <button id="eggs-mute-btn" type="button" aria-label="Toggle Music">🔊</button>
+BGM_CSS = """
+#eggs-mute-btn {
+    position: fixed;
+    bottom: 74px;
+    right: 20px;
+    z-index: 999999;
+    width: 46px;
+    height: 46px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, rgba(255,255,255,0.30), rgba(255,255,255,0.10));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #FFFFFF;
+    box-shadow:
+        inset 0 1.5px 1px rgba(255,255,255,0.85),
+        inset 0 0 0 1px rgba(255,255,255,0.35),
+        0 8px 20px rgba(0,0,0,0.30);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+}
 
-        <style>
-            #eggs-mute-btn {{
-                position: fixed;
-                bottom: 74px;
-                right: 20px;
-                z-index: 999999;
-                width: 46px;
-                height: 46px;
-                border-radius: 999px;
-                border: none;
-                cursor: pointer;
-                font-size: 20px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                background: linear-gradient(180deg, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.12));
-                backdrop-filter: blur(14px);
-                -webkit-backdrop-filter: blur(14px);
-                color: #FFFFFF;
-                box-shadow:
-                    inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
-                    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
-                    0 8px 20px rgba(0, 0, 0, 0.30);
-                transition: transform 0.2s ease, opacity 0.2s ease;
-            }}
-            #eggs-mute-btn:hover {{
-                transform: scale(1.06);
-            }}
-        </style>
+#eggs-mute-btn:hover {
+    transform: scale(1.06);
+}
+"""
 
-        <script>
-            (function() {{
-                const audio = document.getElementById("eggs-bgm");
-                const btn = document.getElementById("eggs-mute-btn");
-                if (!audio || !btn) return;
+BGM_JS = r"""
+(function () {
+  var d = document;
+  if (d.getElementById("eggs-bgm")) return;
 
-                audio.volume = 0.35;
-                let userPaused = false;
+  var style = d.createElement("style");
+  style.textContent = __CSS__;
+  d.head.appendChild(style);
 
-                const updateIcon = () => {{
-                    btn.textContent = (audio.paused || audio.muted) ? "🔇" : "🔊";
-                }};
+  var audio = d.createElement("audio");
+  audio.id = "eggs-bgm";
+  audio.src = __URL__;
+  audio.loop = true;
+  audio.preload = "auto";
+  audio.setAttribute("playsinline", "");
+  audio.volume = 0.35;
+  d.body.appendChild(audio);
 
-                const tryPlay = () => {{
-                    if (userPaused) return;
-                    audio.play().then(updateIcon).catch(updateIcon);
-                }};
+  var btn = d.createElement("button");
+  btn.id = "eggs-mute-btn";
+  btn.type = "button";
+  btn.setAttribute("aria-label", "เปิด/ปิดเพลง");
+  d.body.appendChild(btn);
 
-                tryPlay();
+  var userPaused = false;
 
-                const unlock = () => {{
-                    if (!userPaused) tryPlay();
-                    document.removeEventListener("click", unlock);
-                    document.removeEventListener("touchstart", unlock);
-                    document.removeEventListener("keydown", unlock);
-                }};
-                document.addEventListener("click", unlock, {{ passive: true }});
-                document.addEventListener("touchstart", unlock, {{ passive: true }});
-                document.addEventListener("keydown", unlock, {{ passive: true }});
+  function icon() {
+    btn.textContent = audio.paused ? "🔇" : "🔊";
+  }
 
-                btn.addEventListener("click", (e) => {{
-                    e.stopPropagation();
-                    if (audio.paused) {{
-                        userPaused = false;
-                        audio.play().then(updateIcon);
-                    }} else {{
-                        userPaused = true;
-                        audio.pause();
-                        updateIcon();
-                    }}
-                }});
-            }})();
-        </script>
-        """,
-      unsafe_allow_html=True,
-  )
+  function tryPlay() {
+    if (userPaused || !audio.paused) return;
+    var p = audio.play();
+    if (p && p.then) {
+      p.then(icon).catch(icon);
+    }
+  }
+
+  btn.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (audio.paused) {
+      userPaused = false;
+      tryPlay();
+    } else {
+      userPaused = true;
+      audio.pause();
+    }
+    icon();
+  });
+
+  audio.addEventListener("play", icon);
+  audio.addEventListener("pause", icon);
+
+  function firstGesture(e) {
+    if (btn.contains(e.target)) return;
+    tryPlay();
+  }
+
+  d.addEventListener("click", firstGesture, true);
+  d.addEventListener("touchend", firstGesture, true);
+
+  icon();
+  tryPlay();
+})();
+""".replace("__CSS__", json.dumps(BGM_CSS)).replace("__URL__", json.dumps(BGM_URL))
+
+components.html(
+    "<script>"
+    "(function() {"
+    "  var d = window.parent.document;"
+    "  if (d.getElementById('eggs-bgm-js')) return;"
+    "  var s = d.createElement('script');"
+    "  s.id = 'eggs-bgm-js';"
+    "  s.textContent = " + json.dumps(BGM_JS) + ";"
+    "  d.head.appendChild(s);"
+    "})();"
+    "</script>",
+    height=0,
+)
+# ===== EGGS BGM : END =====
       
 # ---------- ตั้งค่า ----------
 EGGS_URL = "https://kkussa.kku.ac.th/profile/"
