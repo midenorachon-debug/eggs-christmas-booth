@@ -241,6 +241,50 @@ html, body, [class*="css"], .stMarkdown, button, input, textarea {
 .r-ring-txt b { display: block; font-size: .95rem; }
 .r-ring-txt small { display: block; font-size: .68rem; color: #AFC0D4; }
 .r-ring-txt em { display: block; font-style: normal; font-size: .78rem; color: #D5DFEA; }
+
+/* ===== EGGS Transcript Highlight : เปิด ===== */
+.r-ring-item.is-top .r-ring {
+    filter: drop-shadow(0 0 7px rgba(244, 210, 122, 0.75));
+}
+.r-ev-tag {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #FFF6DA;
+    background: linear-gradient(180deg, rgba(244, 210, 122, 0.38), rgba(244, 210, 122, 0.14));
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.7),
+                inset 0 0 0 1px rgba(244, 210, 122, 0.55);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    white-space: nowrap;
+}
+.r-ev-tag.is-soft {
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+.r-ev-note {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-top: 3px;
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.88);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.r-ev-foot {
+    margin-top: 10px;
+    font-size: 0.7rem;
+    font-style: italic;
+    color: rgba(255, 255, 255, 0.7);
+}
+/* ===== EGGS Transcript Highlight : ปิด ===== */
+
 .r-duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .r-str { text-align: center; padding: 18px 14px; }
 .r-ico {
@@ -851,6 +895,9 @@ SYSTEM_PROMPT = """คุณเป็นซานต้าที่ปรึก�
 - เป็นกิจกรรมสนุก ไม่ใช่การประเมินทางการ และไม่ใช่การรับประกันอนาคต
 - ถ้าในไฟล์ยังไม่มีข้อมูลหรือคะแนนเป็น 0 ทุกด้าน อย่าตำหนิ ให้ถือว่าคุณเพิ่งเริ่มต้นการผจญภัย
 - ทุกข้อความต้องสั้น กระชับ อ่านบนมือถือง่าย ใช้ข้อความธรรมดา ไม่ใช้ Markdown
+- dim_evidence: เขียนหลักฐานสั้นๆ ของแต่ละด้านจากไฟล์ เช่น ชื่อวิชาและเกรด ("ภาษาอังกฤษธุรกิจ A") หรือกิจกรรม/คะแนนที่เห็นในไฟล์ ถ้าไม่มีหลักฐานให้ใส่ "" ห้ามแต่งชื่อวิชาหรือกิจกรรมที่ไม่มีในไฟล์
+- top_dims: เลือกเฉพาะด้านที่มีหลักฐานเด่นจริงในไฟล์ 1-2 ด้าน ใช้รหัส E, Gm, Go, S เท่านั้น
+
 
 ตอบเป็น JSON เท่านั้น ห้ามมีข้อความอื่นนอก JSON และห้ามใส่ ``` ครอบ โครงสร้างดังนี้:
 {
@@ -859,6 +906,9 @@ SYSTEM_PROMPT = """คุณเป็นซานต้าที่ปรึก�
   "tagline": "ฉายาสั้นๆ 1 บรรทัด ไม่เกิน 40 ตัวอักษร ให้กำลังใจ",
   "faculty": "คณะและสาขาวิชาที่เห็นในไฟล์ ไม่เกิน 60 ตัวอักษร ถ้าไม่เห็นให้ใส่ null",
   "stats": {"E": 1-5 หรือ null, "Gm": 1-5 หรือ null, "Go": 1-5 หรือ null, "S": 1-5 หรือ null},
+    "top_dims": ["รหัสด้านที่เด่นที่สุดในไฟล์ 1-2 ด้าน เช่น E หรือ Gm"],
+  "dim_evidence": {"E": "หลักฐานจากไฟล์ ไม่เกิน 60 ตัวอักษร หรือ \"\"", "Gm": "...", "Go": "...", "S": "..."},
+
   "sub": {"E1": 1-5 หรือ null, "E2": 1-5 หรือ null, ... ใส่ให้ครบทุกรหัส E1-E6, Gm1-Gm5, Go1-Go6, S1-S5},
   "readiness": ตัวเลข 1-5 ความพร้อมของคุณกับอาชีพที่ฝันตอนนี้,
   "fit_summary": "2-3 ประโยค เชื่อมค่า EGGS ที่เห็นกับอาชีพที่ฝัน ไม่เกิน 200 ตัวอักษร",
@@ -978,20 +1028,56 @@ def render_report(data):
         "</div>"
     )
 
-    stats = data.get("stats") if isinstance(data.get("stats"), dict) else {}
+       stats = data.get("stats") if isinstance(data.get("stats"), dict) else {}
+
+    # ===== EGGS Transcript Highlight : START =====
+    ev_raw = data.get("dim_evidence") if isinstance(data.get("dim_evidence"), dict) else {}
+    evidence = {}
+    for k, val in ev_raw.items():
+        if isinstance(val, dict):                      # รองรับรูปแบบ {"note": "..."}
+            val = val.get("note") or ""
+        val = str(val or "").strip()
+        if k in DIM_INFO and val:
+            evidence[k] = val
+
+    scores = {key: (level(stats.get(key)) or 0) for key, _, _ in DIMS}
+    top_raw = data.get("top_dims")
+    if isinstance(top_raw, list) and top_raw:          # AI ระบุมาเอง
+        top = {str(t) for t in top_raw if str(t) in scores}
+    else:                                              # สำรอง: ใช้ด้านที่คะแนนสูงสุด (≥3)
+        best = max(scores.values(), default=0)
+        top = {k for k, v in scores.items() if v >= 3 and v == best}
+    # ===== EGGS Transcript Highlight : END =====
+
     rings = ""
     for key, _, color in DIMS:
         v = level(stats.get(key))
         en, th = DIM_INFO[key]
+        note = evidence.get(key, "")
+        tag = ""
+        if key in top:
+            tag = (
+                '<span class="r-ev-tag">📜 เด่นในทรานสคริปต์</span>' if note
+                else '<span class="r-ev-tag is-soft">⭐ ด้านเด่น</span>'
+            )
+        note_html = f'<span class="r-ev-note">{clean(note, 70)}</span>' if note else ""
         rings += (
-            f'<div class="r-ring-item"><div class="r-ring" style="--p:{(v or 0) * 20};--c:{color}">'
+            f'<div class="r-ring-item{" is-top" if key in top else ""}">'
+            f'<div class="r-ring" style="--p:{(v or 0) * 20};--c:{color}">'
             f'<span>{v if v else "–"}</span></div>'
-            f'<div class="r-ring-txt"><b>{key}</b><small>{en}</small><em>{th}</em></div></div>'
+            f'<div class="r-ring-txt"><b>{key}</b><small>{en}</small><em>{th}</em>'
+            f'{tag}{note_html}</div></div>'
         )
+
+    foot = (
+        "" if evidence
+        else '<div class="r-ev-foot">* ยังไม่มีข้อมูลจากทรานสคริปต์ จึงประเมินจากคะแนนรวม</div>'
+    )
     power = (
         '<div class="r-card">'
         '<div class="r-label">📊 พลัง EGGS ของคุณ</div>'
         f'<div class="r-rings">{rings}</div>'
+        f"{foot}"
         "</div>"
     )
     add(f'<div class="r-grid">{hero}{power}</div>')
