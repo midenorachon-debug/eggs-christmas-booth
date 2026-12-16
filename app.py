@@ -98,12 +98,13 @@ st.markdown(
     """
 <style>
 
-/* ย่อขนาดและความจางของ st.snow() เปิด */
+/* ย่อขนาด ชะลอความเร็ว และลดความจางของ st.snow() เปิด */
 [data-testid="stSnow"] img,
 .stSnow img {
-    width: 14px !important;
-    height: 14px !important;
+    width: 22px !important;
+    height: 22px !important;
     opacity: 0.45 !important;
+    animation-duration: 16s !important;
 }
 ```
 /* ย่อขนาดและความจางของ st.snow() ปิด */
