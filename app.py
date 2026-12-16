@@ -48,7 +48,7 @@ if os.path.exists(AUDIO_PATH):
   btn.id = "eggs-mute-btn";
   btn.type = "button";
   btn.setAttribute("aria-label", "เปิด/ปิดเพลง");
-  btn.style.cssText = "position:fixed;right:14px;bottom:34px;z-index:99999;width:48px;height:48px;border-radius:50%;border:2px solid #E0B45A;background:#B3263E;color:#fff;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35);padding:0";
+  btn.style.cssText = "position:fixed;right:14px;bottom:54px;z-index:99999;width:48px;height:48px;border-radius:50%;border:2px solid #E0B45A;background:#B3263E;color:#fff;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35);padding:0";
   D.body.appendChild(btn);
 
   let userPaused = false;
