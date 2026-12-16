@@ -697,7 +697,7 @@ st.markdown(
     """
 <style>
 .eggs-snow {
-    position: fixed; inset: 0; z-index: 2;
+    position: fixed; inset: 0; z-index: 0;
     pointer-events: none; overflow: hidden;
 }
 .eggs-snow span {
