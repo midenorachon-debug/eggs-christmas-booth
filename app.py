@@ -26,15 +26,60 @@ def get_audio_base64(path: str) -> str:
     return base64.b64encode(f.read()).decode("utf-8")
 
 # ---------- เพลงเปิด ----------
-from pathlib import Path
+# ---------- เพลงพื้นหลัง + ปุ่มเปิดปิด ----------
+if os.path.exists(AUDIO_PATH):
+    _b64 = get_audio_base64(AUDIO_PATH)
+    components.html(
+        f"""
+<script>
+(function () {{
+  const D = window.parent.document;
+  if (D.getElementById("eggs-bgm")) return;  // สร้างครั้งเดียว ไม่ซ้ำตอนหน้ารีเฟรช
 
-base = Path(__file__).parent / "asestsassets"
-songs = [p for p in base.iterdir() if p.suffix.lower() == ".mp3"] if base.exists() else []
-st.write("🔎 โฟลเดอร์เพลง:", base.exists(), "| mp3 ที่เจอ:", [p.name for p in songs])
+  const audio = D.createElement("audio");
+  audio.id = "eggs-bgm";
+  audio.loop = true;
+  audio.volume = 0.2;
+  audio.preload = "auto";
+  audio.setAttribute("playsinline", "");
+  audio.src = "data:audio/mpeg;base64,{_b64}";
+  D.body.appendChild(audio);
 
-if songs:
-    if st.toggle("🎵 เปิดเพลง"):
-        st.audio(str(songs[0]), format="audio/mpeg", loop=True, autoplay=True)
+  const btn = D.createElement("button");
+  btn.id = "eggs-mute-btn";
+  btn.type = "button";
+  btn.setAttribute("aria-label", "เปิด/ปิดเพลง");
+  btn.style.cssText = "position:fixed;right:14px;bottom:14px;z-index:99999;width:48px;height:48px;border-radius:50%;border:2px solid #E0B45A;background:#B3263E;color:#fff;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35);padding:0";
+  D.body.appendChild(btn);
+
+  let userPaused = false;
+  const icon = () => {{ btn.textContent = audio.paused ? "🔇" : "🔊"; }};
+  icon();
+  audio.addEventListener("play", icon);
+  audio.addEventListener("pause", icon);
+
+  const start = () => {{
+    if (userPaused || !audio.paused) return;
+    audio.play().catch(() => {{}});
+  }};
+  const unlock = () => {{
+    start();
+    ["click", "touchend", "keydown"].forEach(ev => D.removeEventListener(ev, unlock));
+  }};
+  ["click", "touchend", "keydown"].forEach(ev => D.addEventListener(ev, unlock));
+
+  btn.addEventListener("click", (e) => {{
+    e.stopPropagation();
+    if (audio.paused) {{ userPaused = false; audio.play().catch(() => {{}}); }}
+    else {{ userPaused = true; audio.pause(); }}
+  }});
+
+  start();
+}})();
+</script>
+        """,
+        height=0,
+    )
 # ---------- เพลง Icon จบ ----------
 
 # ---------- ตั้งค่า ----------
