@@ -1587,7 +1587,11 @@ RESULT_JS = """
     try {
       var h = Math.ceil(root.getBoundingClientRect().height) + 12;
       var f = window.frameElement;
-      if (f) { f.style.height = h + 'px'; f.setAttribute('height', h); }
+      if (f) {
+        f.style.height = h + 'px'; f.setAttribute('height', h);
+        var w = f.parentElement;
+        if (w) { w.style.height = h + 'px'; w.style.minHeight = h + 'px'; }
+      }
     } catch (e) {}
   }
   function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
