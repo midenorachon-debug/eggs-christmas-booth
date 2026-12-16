@@ -44,7 +44,7 @@ if os.path.exists(AUDIO_PATH):
                 const btn = document.getElementById("eggs-mute-btn");
                 if (!audio || !btn) return;
 
-                audio.volume = 0.35;
+                audio.volume = 0.25;
                 let userPaused = false;
 
                 const updateIcon = () => {{
