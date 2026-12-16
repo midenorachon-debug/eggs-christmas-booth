@@ -26,12 +26,15 @@ def get_audio_base64(path: str) -> str:
     return base64.b64encode(f.read()).decode("utf-8")
 
 # ---------- เพลงเปิด ----------
-if os.path.exists(AUDIO_PATH):
+from pathlib import Path
+
+base = Path(__file__).parent / "asestsassets"
+songs = [p for p in base.iterdir() if p.suffix.lower() == ".mp3"] if base.exists() else []
+st.write("🔎 โฟลเดอร์เพลง:", base.exists(), "| mp3 ที่เจอ:", [p.name for p in songs])
+
+if songs:
     if st.toggle("🎵 เปิดเพลง"):
-        st.audio(AUDIO_PATH, format="audio/mpeg", loop=True, autoplay=True)
-else:
-    st.caption("⚠️ ไม่พบไฟล์เพลง")
-    st.write(os.listdir("asestsassets") if os.path.isdir("asestsassets") else "ไม่พบโฟลเดอร์ asestsassets")
+        st.audio(str(songs[0]), format="audio/mpeg", loop=True, autoplay=True)
 # ---------- เพลง Icon จบ ----------
 
 # ---------- ตั้งค่า ----------
