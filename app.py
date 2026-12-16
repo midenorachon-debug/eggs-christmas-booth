@@ -667,7 +667,7 @@ st.markdown("""<style>
   .banner-wrap {
     width: 106%;
     margin-left: 0%;
-    margin-top: -40px;
+    margin-top: -30px;
     margin-bottom: 14px;
   }
 }
