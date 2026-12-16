@@ -547,7 +547,7 @@ st.markdown(
 }
 [data-testid="stExpander"] details { border: 0 !important; background: transparent !important; }
 [data-testid="stExpander"] summary {
-    color: #FFF8E7 !important; font-weight: 600; padding: .85rem 1rem;
+    color: #FFF8E7 !important; font-weight: 600; padding: .85rem 2.5rem;
     transition: background .2s ease;
 }
 [data-testid="stExpander"] summary:hover { background: rgba(255, 255, 255, 0.06); }
