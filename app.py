@@ -647,6 +647,8 @@ st.markdown(
 """,
     unsafe_allow_html=True,
 )
+# ---------- Liquid Glass UI ปิด ----------
+
 # ---------- แบนเนอร์เปิด ----------
 st.markdown("""<style>
 .banner-wrap {
