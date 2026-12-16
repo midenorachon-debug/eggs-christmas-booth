@@ -1028,7 +1028,7 @@ def render_report(data):
         "</div>"
     )
 
-       stats = data.get("stats") if isinstance(data.get("stats"), dict) else {}
+    stats = data.get("stats") if isinstance(data.get("stats"), dict) else {}
 
     # ===== EGGS Transcript Highlight : START =====
     ev_raw = data.get("dim_evidence") if isinstance(data.get("dim_evidence"), dict) else {}
