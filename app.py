@@ -96,18 +96,18 @@ st.set_page_config(page_title="EGGS Career Check", page_icon="🎄", layout="cen
 # ---------- CSS ของหน้าหลัก (บล็อกเดียว) ----------
 st.markdown(
     """
-# ---------- ตัวอย่างย่อขนาดและความจางของSnow ตอนกดไพ่เปิด ----------
+<style>
 
-    [data-testid="stSnow"] img,
+/* ย่อขนาดและความจางของ st.snow() เปิด */
+[data-testid="stSnow"] img,
 .stSnow img {
     width: 14px !important;
     height: 14px !important;
     opacity: 0.45 !important;
 }
+```
+/* ย่อขนาดและความจางของ st.snow() ปิด */
 
-# ---------- ตัวอย่างย่อขนาดและความจางของSnow ตอนกดไพ่  จบ ----------
-
-<style>
 @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap');
 html, body, [class*="css"], .stMarkdown, button, input, textarea {
     font-family: 'Prompt', sans-serif !important;
