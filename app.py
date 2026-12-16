@@ -2273,13 +2273,39 @@ uploaded = st.file_uploader(
 
 # ---------- ขั้นที่ 3 ----------
 st.markdown('<div class="step-title"><span>3</span>อาชีพที่อยากทำ</div>', unsafe_allow_html=True)
-career = st.text_input(
-    "อาชีพ",
-    max_chars=80,
-    placeholder="เช่น หมอ, นักออกแบบเกม, ครู, เจ้าของธุรกิจ",
-    label_visibility="collapsed",
-)
+POPULAR_CAREERS = {
+    "💻 โปรแกรมเมอร์": "โปรแกรมเมอร์",
+    "🩺 แพทย์": "แพทย์",
+    "⚙️ วิศวกร": "วิศวกร",
+    "📊 นักวิเคราะห์ข้อมูล": "นักวิเคราะห์ข้อมูล",
+    "🎨 UX/UI Designer": "นักออกแบบ UX/UI",
+    "📱 Content Creator": "คอนเทนต์ครีเอเตอร์",
+    "🚀 เจ้าของสตาร์ทอัพ": "ผู้ประกอบการสตาร์ทอัพ",
+    "🍎 ครู": "ครู",
+    "✈️ นักการทูต": "นักการทูต",
+    "🌱 นักพัฒนาความยั่งยืน": "นักพัฒนาด้านความยั่งยืน",
+}
 
+
+def _on_pick_career():
+    label = st.session_state.get("career_pick")
+    if label in POPULAR_CAREERS:
+        st.session_state["career_input"] = POPULAR_CAREERS[label]
+
+
+if hasattr(st, "pills"):
+    st.pills("🎄 อาชีพยอดฮิต (แตะเลือกได้เลย)", list(POPULAR_CAREERS),
+             key="career_pick", on_change=_on_pick_career)
+else:  # Streamlit รุ่นเก่ากว่า 1.40
+    st.selectbox("🎄 อาชีพยอดฮิต", ["— เลือกอาชีพ —"] + list(POPULAR_CAREERS),
+                 key="career_pick", on_change=_on_pick_career)
+
+career = st.text_input(
+    "หรือพิมพ์อาชีพในฝันเอง (แปลกแค่ไหนก็ได้!)",
+    key="career_input",
+    max_chars=60,
+    placeholder="เช่น นักบินอวกาศ, เชฟขนมปัง, ผู้ช่วยซานต้า",
+)
 # ---------- ขั้นที่ 4 ----------
 st.markdown('<div class="step-title"><span>4</span>ดูผลเลย</div>', unsafe_allow_html=True)
 go = st.button("✨ วิเคราะห์ให้หน่อย", type="primary", use_container_width=True)
