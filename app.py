@@ -682,6 +682,47 @@ st.markdown("""<style>
   </picture>
 </div>""", unsafe_allow_html=True)
 # ---------- แบนเนอร์ปิด ----------
+
+# ---------- หิมะเม็ดเล็กตกต่อเนื่อง (ไม่บังการกด) ----------
+st.markdown(
+    """
+<style>
+.eggs-snow {
+    position: fixed; inset: 0; z-index: 998;
+    pointer-events: none; overflow: hidden;
+}
+.eggs-snow span {
+    position: absolute; top: -10px;
+    width: var(--s); height: var(--s); border-radius: 50%;
+    background: #FFFFFF; opacity: var(--o);
+    box-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+    animation: eggsSnow var(--d) linear var(--delay) infinite;
+    will-change: transform;
+}
+@keyframes eggsSnow {
+    0%   { transform: translate3d(0, -10px, 0); }
+    100% { transform: translate3d(var(--x), 105vh, 0); }
+}
+@media (max-width: 600px) {
+    .eggs-snow span:nth-child(n+36) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .eggs-snow { display: none; }
+}
+</style>
+""",
+    unsafe_allow_html=True,
+)
+
+_snow = "".join(
+    f'<span style="left:{(i * 37 + 11) % 100}%;--s:{2 + (i * 7) % 4}px;'
+    f'--d:{8 + (i * 13) % 10}s;--delay:-{(i * 29) % 18}s;'
+    f'--x:{(-1) ** i * (10 + (i * 17) % 40)}px;--o:{0.45 + ((i * 11) % 5) / 10:.2f}"></span>'
+    for i in range(60)
+)
+st.markdown(f'<div class="eggs-snow" aria-hidden="true">{_snow}</div>', unsafe_allow_html=True)
+# ---------- หิมะเม็ดเล็กตกต่อเนื่อง (ไม่บังการกด) จบ ----------
+
 # ---------- ข้อมูล EGGS (4 ด้าน + 22 สมรรถนะย่อย) ----------
 DIMS = [
     ("E", "Entrepreneurial", "#F07A3C"),
