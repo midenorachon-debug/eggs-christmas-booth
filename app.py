@@ -969,12 +969,13 @@ def _pdf_to_text(raw):
 
 
 def get_transcript(uploaded):
-    """คืนค่า (file_id, ข้อความ) ถ้าข้อความเป็น "" ให้ส่งไฟล์ PDF ให้ AI อ่านเอง"""
+    if uploaded is None:
+        return "no_file", ""
     raw = uploaded.getvalue()
     fid = hashlib.sha1(raw).hexdigest()[:16]
     cache = st.session_state.setdefault("tx_cache", {})
     if fid not in cache:
-        cache.clear()                                   # เก็บแค่ไฟล์ล่าสุด ประหยัดหน่วยความจำ
+        cache.clear()
         is_pdf = (uploaded.type or "").endswith("pdf")
         cache[fid] = _pdf_to_text(raw) if is_pdf else ""
     return fid, cache[fid]
@@ -1067,7 +1068,8 @@ def analyze(uploaded, career):
                     continue          # โมเดลไม่รองรับบางค่า ลองแบบที่ง่ายกว่า
                 break                 # 429 / 5xx / timeout ไปโมเดลถัดไป
             text = (resp.text or "").strip()
-            if text and parse_result(text).get("fit_summary"):
+            parsed = parse_result(text) if text else None
+            if text and isinstance(parsed, dict) and parsed.get("fit_summary"):
                 if len(ai_cache) >= 10:
                     ai_cache.pop(next(iter(ai_cache)))
                 ai_cache[ck] = text
