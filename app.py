@@ -104,7 +104,7 @@ st.markdown(
     width: 22px !important;
     height: 22px !important;
     opacity: 0.45 !important;
-    animation-duration: 1s !important;
+    animation-duration: 6s !important;
 }
 ```
 /* ย่อขนาดและความจางของ st.snow() ปิด */
@@ -697,7 +697,7 @@ st.markdown(
     """
 <style>
 .eggs-snow {
-    position: fixed; inset: 0; z-index: 998;
+    position: fixed; inset: 0; z-index: 2;
     pointer-events: none; overflow: hidden;
 }
 .eggs-snow span {
