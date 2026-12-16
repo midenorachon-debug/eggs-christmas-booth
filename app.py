@@ -282,23 +282,13 @@ html, body, [class*="css"], .stMarkdown, button, input, textarea {
     .r-cc { flex: 0 0 70%; scroll-snap-align: start; }
 }
 
-/* หิมะตก */
-.snow-layer { position: fixed; inset: 0; pointer-events: none; z-index: 999; overflow: hidden; }
-.snow-layer span {
-    position: absolute; top: -6vh; color: #BCD7F0; opacity: .75;
-    text-shadow: 0 0 4px rgba(120,160,200,.5);
-    animation: snowfall linear infinite;
-}
-@keyframes snowfall {
-    0% { transform: translate3d(0, -6vh, 0); }
-    100% { transform: translate3d(var(--drift, 24px), 108vh, 0); }
-}
+
 @keyframes rise {
     0% { transform: translateY(14px); opacity: 0; }
     100% { transform: translateY(0); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .snow-layer { display: none; }
+
     .reveal { animation: none; }
     .st-key-demo_btn button, .st-key-demo_btn button::before { animation: none; }
 }
