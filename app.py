@@ -683,7 +683,7 @@ st.markdown("""<style>
 </div>""", unsafe_allow_html=True)
 # ---------- แบนเนอร์ปิด ----------
 
-# ---------- หิมะเม็ดเล็กตกต่อเนื่อง (ไม่บังการกด) ----------
+# ---------- หิมะเกล็ด ❄ ตกต่อเนื่อง (ไม่บังการกด) ----------
 st.markdown(
     """
 <style>
@@ -692,19 +692,19 @@ st.markdown(
     pointer-events: none; overflow: hidden;
 }
 .eggs-snow span {
-    position: absolute; top: -10px;
-    width: var(--s); height: var(--s); border-radius: 50%;
-    background: #FFFFFF; opacity: var(--o);
-    box-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+    position: absolute; top: -30px;
+    font-size: var(--s); line-height: 1;
+    color: #BCD7F0; opacity: var(--o);
+    text-shadow: 0 0 6px rgba(150, 190, 230, 0.7);
     animation: eggsSnow var(--d) linear var(--delay) infinite;
     will-change: transform;
 }
 @keyframes eggsSnow {
-    0%   { transform: translate3d(0, -10px, 0); }
-    100% { transform: translate3d(var(--x), 105vh, 0); }
+    0%   { transform: translate3d(0, -30px, 0) rotate(0deg); }
+    100% { transform: translate3d(var(--x), 108vh, 0) rotate(var(--r)); }
 }
 @media (max-width: 600px) {
-    .eggs-snow span:nth-child(n+36) { display: none; }
+    .eggs-snow span:nth-child(n+22) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
     .eggs-snow { display: none; }
@@ -715,10 +715,11 @@ st.markdown(
 )
 
 _snow = "".join(
-    f'<span style="left:{(i * 37 + 11) % 100}%;--s:{2 + (i * 7) % 4}px;'
-    f'--d:{8 + (i * 13) % 10}s;--delay:-{(i * 29) % 18}s;'
-    f'--x:{(-1) ** i * (10 + (i * 17) % 40)}px;--o:{0.45 + ((i * 11) % 5) / 10:.2f}"></span>'
-    for i in range(60)
+    f'<span style="left:{(i * 37 + 11) % 100}%;--s:{11 + (i * 7) % 12}px;'
+    f'--d:{9 + (i * 13) % 10}s;--delay:-{(i * 29) % 18}s;'
+    f'--x:{(-1) ** i * (14 + (i * 17) % 36)}px;--r:{(-1) ** i * (90 + (i * 47) % 270)}deg;'
+    f'--o:{0.55 + ((i * 11) % 4) / 10:.2f}">❄</span>'
+    for i in range(34)
 )
 st.markdown(f'<div class="eggs-snow" aria-hidden="true">{_snow}</div>', unsafe_allow_html=True)
 # ---------- หิมะเม็ดเล็กตกต่อเนื่อง (ไม่บังการกด) จบ ----------
