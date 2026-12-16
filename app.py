@@ -548,9 +548,9 @@ st.markdown(
 [data-testid="stExpander"] details { border: 0 !important; background: transparent !important; }
 [data-testid="stExpander"] summary {
     color: #FFF8E7 !important; font-weight: 600; padding: 1rem 2.5rem;
-    transition: background .2s ease;  outline: none; box-shadow: none;
+    transition: background .2s ease;
 }
-[data-testid="stExpander"] summary:hover :focus, :focus-visible { background: rgba(255, 255, 255, 0.06); outline: none !important; box-shadow: none !important; }
+[data-testid="stExpander"] summary:hover { background: rgba(255, 255, 255, 0.06); }
 [data-testid="stExpander"] summary svg { fill: #E5C158 !important; color: #E5C158 !important; }
 [data-testid="stExpanderDetails"] { border-top: 1px solid rgba(255, 255, 255, 0.1); }
 [data-testid="stExpanderDetails"] p,
